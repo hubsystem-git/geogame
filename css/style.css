@@ -484,6 +484,7 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-layout=stack] .key > header, [data-layout=stack] .key > .maps, [data-layout=stack] .key > .resume, [data-layout=stack] .key > footer { grid-column: 1 / -1; }
 [data-size=small][data-layout=side][data-short=yes] :is(.seg-choice, .toggle) { min-height: 42px; } /* a sideways phone scrolls here anyway */
 [data-layout=stack] .settings { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (max-width: 759px) { [data-layout=stack][data-size=large] .spelling { grid-template-columns: minmax(0, 1fr); gap: 7px; } } /* the settings are only half the width there */
 
 /* ---------- end of a game ---------- */
 .score-line { font: 400 clamp(40px, 5vw, 58px)/1 var(--display); text-align: center; }
