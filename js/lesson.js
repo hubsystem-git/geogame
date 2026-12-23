@@ -19,7 +19,7 @@ export function lessonScreen({ data, go, save }, g) {
   let live = true;
 
   // ---------- the page ----------
-  const bar = topBar({ go, quitText: 'You can pick it up again from the start screen.' });
+  const bar = topBar({ go, what: 'lesson', quitText: 'You can pick it up again from the start screen.', nothingToLose: () => g.stage === 'done' || (g.stage === 'lesson' && g.step < 1) });
   const host = h('div', { class: 'view' });
   const zoom = h('div', { class: 'zoom' },
     h('button', { type: 'button', 'aria-label': 'Zoom in', onclick: () => main.zoomAbout(1.8, undefined, undefined, 260) }, '+'),

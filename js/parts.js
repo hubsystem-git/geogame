@@ -4,16 +4,16 @@ import { PLACES } from './places.js';
 import { answersAre, current, tally } from './rules.js';
 import { clock } from './words.js';
 
-// quitText: what the "Quit?" box says. show(where, share done, text on the right) updates the bar.
-export function topBar({ go, quitText, timed }) {
+// quitText: what the "Quit?" box says. nothingToLose(): whether to leave without asking. show(where, share done, text on the right) updates the bar.
+export function topBar({ go, quitText, timed, what = 'game', nothingToLose = () => false }) {
   const where = h('span', { class: 'where' }), fill = h('i'), side = h('output', { class: timed ? 'score time' : 'score' });
   const dialog = h('dialog', { class: 'ask', 'aria-labelledby': 'quit-title' },
-    h('h2', { id: 'quit-title' }, 'Quit this game?'), h('p', null, quitText),
+    h('h2', { id: 'quit-title' }, `Quit this ${what}?`), h('p', null, quitText),
     h('div', { class: 'row' },
       h('button', { type: 'button', class: 'plain-button', id: 'quit-yes', onclick: () => { dialog.close(); go('start'); } }, 'Quit'),
-      h('button', { type: 'button', class: 'main-button', id: 'quit-no', onclick: () => dialog.close() }, 'Keep playing')));
+      h('button', { type: 'button', class: 'main-button', id: 'quit-no', onclick: () => dialog.close() }, what === 'game' ? 'Keep playing' : 'Keep going')));
   const el = h('header', { class: 'bar' },
-    h('button', { type: 'button', class: 'plain-button', id: 'quit', onclick: () => dialog.showModal() }, 'Quit'),
+    h('button', { type: 'button', class: 'plain-button', id: 'quit', onclick: () => (nothingToLose() ? go('start') : dialog.showModal()) }, 'Quit'),
     h('div', { class: 'progress' }, where, h('span', { class: 'track' }, fill)), side, dialog);
   return { el, side, show(text, share, right) { where.textContent = text; fill.style.width = `${100 * share}%`; if (right != null) side.textContent = right; } };
 }
