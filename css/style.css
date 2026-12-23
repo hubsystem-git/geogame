@@ -478,7 +478,7 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
   [data-layout=side][data-short=yes] .key footer .main-button { min-height: 44px; }
 }
 [data-layout=stack] .start { grid-template-rows: minmax(0, 1fr) auto; padding: 12px; }
-[data-layout=stack] .key { max-height: 74vh; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 26px; border-top: 0; }
+[data-layout=stack] .key { max-height: 76vh; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 26px; border-top: 0; }
 [data-layout=stack] .mode-choice { min-height: 52px; }
 [data-layout=stack] .map-choice svg { height: 58px; }
 [data-layout=stack] .key > header, [data-layout=stack] .key > .maps, [data-layout=stack] .key > .resume, [data-layout=stack] .key > footer { grid-column: 1 / -1; }
