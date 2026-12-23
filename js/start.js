@@ -4,10 +4,12 @@ import { MapView } from './mapview.js';
 import { MAPS } from './places.js';
 import { MODES, applies, gameSize, isShort } from './rules.js';
 import { clock } from './words.js';
+import { REGION, regionsOn } from './lessons.js';
 import * as store from './store.js';
 
 // Symbols for the key, drawn on a 32-unit square.
 const SYMBOLS = {
+  learn: ['M16 9c-3-2.4-7-3-12-2.7V24c5-.3 9 .3 12 2.7 3-2.4 7-3 12-2.7V6.3C23 6 19 6.6 16 9z', 'M16 9v17.5'],
   place: ['M4 5h17v9H4z', 'M12.5 14v7m-3.5-3.2 3.5 3.7 3.5-3.7', 'M7 27l6-2 6 2 8-3'],
   race: ['M16 8a10 10 0 1 1 0 20 10 10 0 0 1 0-20z', 'M16 12v6l4 2.5', 'M13 4h6M16 4v4'],
   name: ['M6 9l7-4 6 3 7-1 1 11-5 8-9 2-8-5z', 'M13 13.5c.2-3.6 6-3.2 5.6.2-.3 2-2.7 2-2.7 4.3', 'M15.9 21.6v.3'],
@@ -44,9 +46,9 @@ export function startScreen({ data, go, begin }) {
     toggle('coach', 'Coaching', 'Explains each wrong guess'));
   const bestLine = h('p', { class: 'best' }), startButton = h('button', { type: 'submit', class: 'main-button', id: 'start' });
   const resume = kept && h('button', { type: 'button', class: 'resume', id: 'resume', onclick: () => go('game', kept) },
-    h('b', null, 'Pick up where you left off'), h('small', null, `${MODES[kept.setup.mode].name}, ${MAPS[kept.setup.map].name}, ${kept.setup.mode === 'match' ? Object.keys(kept.links).length + ' of ' + kept.ids.length + ' joined' : Object.keys(kept.results).length + ' of ' + kept.ids.length + ' done'}`));
+    h('b', null, 'Pick up where you left off'), h('small', null, kept.setup.mode === 'learn' ? `Learn It, ${REGION[kept.region].name}` : `${MODES[kept.setup.mode].name}, ${MAPS[kept.setup.map].name}, ${kept.setup.mode === 'match' ? Object.keys(kept.links).length + ' of ' + kept.ids.length + ' joined' : Object.keys(kept.results).length + ' of ' + kept.ids.length + ' done'}`));
 
-  form.append(h('header', null, h('h1', null, 'Sixty-Three'), h('p', null, '13 provinces and territories, 50 states, 63 capitals.')),
+  form.append(h('header', null, h('h1', null, 'Canada & US Map Game'), h('p', null, '13 provinces and territories, 50 states, 63 capitals.')),
     ...[resume].filter(Boolean), maps, modes, settings, h('footer', null, bestLine, startButton));
 
   function paint() {
@@ -55,9 +57,13 @@ export function startScreen({ data, go, begin }) {
     const on = applies(s);
     for (const row of settings.children) row.hidden = !on[row.dataset.setting];
     form.querySelector('#length-full').nextSibling.textContent = `All ${MAPS[s.map].ids.length}`;
-    startButton.textContent = `Start ${MODES[s.mode].name}`;
+    startButton.textContent = s.mode === 'learn' ? 'Pick a region' : `Start ${MODES[s.mode].name}`;
+    if (s.mode === 'learn') {
+      const list = regionsOn(s.map), done = list.filter(r => store.learned(s.ask).includes(r.id)).length;
+      bestLine.textContent = done ? `${done} of ${list.length} regions learned` : `${list.length} short lessons, no score`;
+    }
     const b = store.best(s), size = gameSize(s);
-    bestLine.textContent = b ? (s.mode === 'race' ? `Your best time: ${clock(b.ms)}` : `Your best: ${b.points} of ${b.outOf}`)
+    if (s.mode !== 'learn') bestLine.textContent = b ? (s.mode === 'race' ? `Your best time: ${clock(b.ms)}` : `Your best: ${b.points} of ${b.outOf}`)
       : `${size} ${s.map === 'ca' ? 'provinces and territories' : s.map === 'us' ? 'states' : isShort(s) ? 'places, 5 Canadian and 10 American' : 'places'}`;
     if (map?.key !== s.map) { map?.view.destroy(); map = { key: s.map, view: new MapView(host, data[s.map], { ids: MAPS[s.map].ids, water: true }) }; }
   }

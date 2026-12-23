@@ -188,7 +188,7 @@ const W = 6000, maps = {};
   const lower48 = STATES.filter(id => !['AK', 'HI'].includes(id));
   const projection = geoConicEqualArea().parallels([29.5, 45.5]).rotate([96, 0]).center([0, 38]).precision(0.5);
   const h = fit(projection, only(lower48), W, 70);
-  maps.us = { w: W, h, insets: [], ...draw({ projection, ids: lower48, clip: margin(W, h, 0.35, 0.45), detail: 16, minIsland: 90, band: 95,
+  maps.us = { w: W, h, insets: [], ...draw({ projection, ids: lower48, clip: margin(W, h, 0.35, 0.45), detail: 7, minIsland: 90, band: 95,
     water: [['Pacific Ocean', [-126.2, 36.6], 68, 0.9], ['Atlantic Ocean', [-74.6, 31.6], -58, 1]] }) };
   const ak = [60, h - 1130, 1380, h - 40], hi = [1430, h - 760, 2280, h - 40];
   addInset(maps.us, insetBox('AK', ak, 44, geoConicEqualArea().parallels([55, 65]).rotate([154, 0]).center([0, 62]).precision(0.5), only(['AK']), 16, ['YT', 'BC', 'NT']));
@@ -197,7 +197,7 @@ const W = 6000, maps = {};
 { // Canada
   const projection = geoConicConformal().parallels([49, 77]).rotate([93, 0]).center([0, 62]).precision(0.5);
   const h = fit(projection, only(CANADA), W, 70);
-  maps.ca = { w: W, h, insets: [], ...draw({ projection, ids: CANADA, clip: margin(W, h, 0.5, 0.25), detail: 20, minIsland: 150, band: 130,
+  maps.ca = { w: W, h, insets: [], ...draw({ projection, ids: CANADA, clip: margin(W, h, 0.5, 0.25), detail: 12, minIsland: 120, band: 130,
     water: [['Hudson Bay', [-86.3, 59.6], 0, 0.72], ['Pacific Ocean', [-136.5, 51], -62, 0.95], ['Atlantic Ocean', [-54, 45.2], -30, 0.95], ['Arctic Ocean', [-131, 74.5], -34, 1]] }) };
 }
 { // Canada and the United States, with Hawaii in a box

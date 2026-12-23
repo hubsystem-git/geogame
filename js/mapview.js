@@ -13,14 +13,15 @@ const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b
 const STAR = 'M0-5.6 1.4-1.8 5.4-1.7 2.2.8 3.4 4.7 0 2.4-3.4 4.7-2.2.8-5.4-1.7-1.4-1.8z';
 
 export class MapView {
-  // ids: places in play. enlarged: places that also have a bigger copy in a box beside this map.
-  constructor(host, drawing, { ids, zoomable = false, water = false, enlarged = new Set(), onTap } = {}) {
+  // ids: places in play. quiet: places drawn faintly, for bearings only. enlarged: places that also have a bigger copy in a box beside this map.
+  constructor(host, drawing, { ids, quiet = [], zoomable = false, water = false, enlarged = new Set(), onTap } = {}) {
     Object.assign(this, { host, drawing, zoomable, water, enlarged, onTap });
     this.view = { z: 1, x: 0, y: 0 };
     this.spotlight = null; // a place to ring when it's too small to notice
     this.home = { k: 0.1, x: 0, y: 0 };
     this.paths = new Map(); this.states = new Map(); this.names = new Map();
-    const inset = new Set(drawing.insets.map(i => i.id)), playable = new Set(ids);
+    const inset = new Set(drawing.insets.map(i => i.id)), playable = new Set(ids), faint = new Set(quiet);
+    this.tags = []; // region names for the Learn It picker: { text, at }
     const place = id => {
       const p = svg('path', { class: 'place', 'data-id': id, d: drawing.places[id].d });
       this.paths.set(id, p);
@@ -29,12 +30,13 @@ export class MapView {
     const mainland = Object.keys(drawing.places).filter(id => !inset.has(id));
     const land = drawing.land + mainland.map(id => drawing.places[id].d).join('');
     this.hot = svg('path', { class: 'hot' });
+    this.glow = svg('path', { class: 'lit' });
     // The shoreline tint is slow to draw, so it sits on a layer of its own that's only redrawn once the map settles.
     this.sea = svg('g', null, svg('path', { class: 'grid', d: drawing.grid }), svg('path', { class: 'shore', d: land }));
     this.back = svg('svg', { class: 'map back', 'aria-hidden': 'true', focusable: 'false' }, this.sea);
     this.world = svg('g', null,
       svg('path', { class: 'land', d: drawing.land }),
-      mainland.filter(id => !playable.has(id)).map(id => svg('path', { class: 'land', d: drawing.places[id].d })),
+      mainland.filter(id => !playable.has(id)).map(id => svg('path', { class: faint.has(id) ? 'land quiet' : 'land', d: drawing.places[id].d })),
       mainland.filter(id => playable.has(id)).map(place),
       svg('path', { class: 'ribbon', d: drawing.border }), svg('path', { class: 'border', d: drawing.border }),
       drawing.insets.filter(i => playable.has(i.id)).map(i => {
@@ -46,7 +48,7 @@ export class MapView {
           place(i.id), svg('path', { class: 'ribbon', d: i.border }), svg('path', { class: 'border', d: i.border }),
           svg('rect', { class: 'frame', ...box }));
       }),
-      this.hot);
+      this.glow, this.hot);
     this.over = svg('g', { class: 'notes' });
     this.svg = svg('svg', { class: 'map', 'aria-hidden': 'true', focusable: 'false' }, this.world, this.over);
     host.append(this.back, this.svg);
@@ -78,6 +80,10 @@ export class MapView {
   }
   px(ux, uy) { const { view: v, home: o } = this; return [v.x + v.z * (o.x + o.k * ux), v.y + v.z * (o.y + o.k * uy)]; }
   get scale() { return this.view.z * this.home.k; }
+  // Between the drawing's own scale and the screen.
+  onScreen(ux, uy) { const r = this.host.getBoundingClientRect(), [x, y] = this.px(ux, uy); return [r.left + x, r.top + y]; }
+  onDrawing(x, y) { const r = this.host.getBoundingClientRect(), { view: v, home: o } = this; return [((x - r.left - v.x) / v.z - o.x) / o.k, ((y - r.top - v.y) / v.z - o.y) / o.k]; }
+  edges(id) { const [l, t, r, b] = this.drawing.places[id].box; return [...this.onScreen(l, t), ...this.onScreen(r, b)]; }
   paint(settled = false) {
     const [x, y] = this.px(0, 0), place = `translate(${x} ${y}) scale(${this.scale})`, v = this.view;
     this.world.setAttribute('transform', place);
@@ -92,8 +98,12 @@ export class MapView {
     }
     this.host.toggleAttribute('data-zoomed', this.view.z > 1.01);
     this.annotate();
+    this.onMove?.();
   }
+  // A map can be asked to move the moment its screen opens, before the browser has reported its size.
+  get measured() { if (!this.W) this.resize(); return !!this.W; }
   moveTo(target, ms = 380) {
+    if (!this.measured) return;
     cancelAnimationFrame(this.frame);
     const from = { ...this.view }, start = performance.now();
     const goal = { ...target }; Object.assign(this.view, goal); this.keepInside(); Object.assign(goal, this.view);
@@ -113,6 +123,7 @@ export class MapView {
   }
   // The whole map, or on a very short screen, the part of it that holds `id`.
   goHome(ms, id) {
+    if (!this.measured) return;
     let x = 0, y = 0;
     if (id) { const [l, t, r, b] = this.bounds([id]); if (l < 0 || r > this.W) x = this.W / 2 - (l + r) / 2; if (t < 0 || b > this.H) y = this.H / 2 - (t + b) / 2; }
     if (this.view.z !== 1 || Math.abs(this.view.x - x) > 1 || Math.abs(this.view.y - y) > 1) this.moveTo({ z: 1, x, y }, ms);
@@ -133,11 +144,12 @@ export class MapView {
   }
   sizeOf(id) { const b = this.bounds([id]); return Math.max(b[2] - b[0], b[3] - b[1]); }
   // Zoom so these places take up about `share` of the view.
-  zoomTo(ids, share = 0.3, maxZoom = 9) {
+  zoomTo(ids, share = 0.3, maxZoom = 9, ms = 700) {
+    if (!this.measured) return;
     const [l, t, r, b] = this.bounds(ids);
     const z = Math.min(maxZoom, this.W * share / Math.max(r - l, 1), this.H * share / Math.max(b - t, 1));
-    if (z <= 1) return this.goHome();
-    this.moveTo({ z, x: this.W / 2 - z * (l + r) / 2, y: this.H / 2 - z * (t + b) / 2 }, 700);
+    if (z <= 1) return this.goHome(ms);
+    this.moveTo({ z, x: this.W / 2 - z * (l + r) / 2, y: this.H / 2 - z * (t + b) / 2 }, ms);
   }
   listen() {
     const active = new Map(); let moved = 0, start = null;
@@ -195,6 +207,13 @@ export class MapView {
     this.hovered = id;
     this.hot.setAttribute('d', (id && this.drawing.places[id]?.d) || '');
   }
+  // Lights up the place that was tapped, while it waits for a yes.
+  light(id) {
+    if (this.lit === id) return;
+    this.lit = id;
+    this.glow.setAttribute('d', (id && this.drawing.places[id]?.d) || '');
+    this.annotate();
+  }
 
   // ---------- colors, names and marks ----------
   setState(id, state) {
@@ -202,6 +221,7 @@ export class MapView {
     const p = this.paths.get(id);
     if (p) { if (state) p.setAttribute('data-state', state); else p.removeAttribute('data-state'); }
   }
+  setTint(id, n) { this.paths.get(id)?.setAttribute('data-tint', n); }
   // kind: 'name' writes the place's name inside it, 'capital' puts a star and the capital's name.
   setName(id, kind) { if (kind) this.names.set(id, kind); else this.names.delete(id); }
   clear() { for (const id of [...this.states.keys()]) this.setState(id, null); this.names.clear(); }
@@ -210,7 +230,8 @@ export class MapView {
     // Keep clear of the zoom buttons in the corner.
     const out = [], taken = this.zoomable ? [[this.W - 64, this.H - 112, this.W, this.H, 0]] : [], K = this.scale, small = this.W < 480, base = small ? 10.5 : this.W < 760 ? 12 : 13.5;
     const { places, caps, water } = this.drawing;
-    const text = (s, x, y, size, state, anchor = 'middle') => out.push(svg('text', { x, y, 'font-size': size, 'text-anchor': anchor, class: 'label', 'data-on': state || null }, s));
+    // City names can spill over a border, so they keep dark type with a strong halo whatever they sit on.
+    const text = (s, x, y, size, state, anchor = 'middle', city) => out.push(svg('text', { x, y, 'font-size': size, 'text-anchor': anchor, class: city ? 'label city' : 'label', 'data-on': city ? null : state || null }, s));
     const starAt = new Map();
     for (const [id, kind] of this.names) if (caps[id]) {
       const [x, y] = this.px(...caps[id]);
@@ -225,8 +246,8 @@ export class MapView {
         const spots = [['start', x + 8, y + size * 0.35, [x + 7, y - size * 0.6, x + 7 + w, y + size * 0.5]], ['end', x - 8, y + size * 0.35, [x - 7 - w, y - size * 0.6, x - 7, y + size * 0.5]],
           ['middle', x, y - 9, [x - w / 2, y - 9 - size * 0.9, x + w / 2, y - 7]], ['middle', x, y + 8 + size * 0.8, [x - w / 2, y + 7, x + w / 2, y + 9 + size]]];
         const free = spots.find(([, , , r]) => r[0] > 2 && r[2] < this.W - 2 && r[1] > 2 && r[3] < this.H - 2 && !taken.some(t => t[4] !== id && overlaps(r, t)));
-        if (!free) { if (this.zoomable && !this.enlarged.has(id)) { const [a, lx, ly, r] = spots.find(o => o[3][0] > 2 && o[3][2] < this.W - 2) || spots[0]; taken.push([...r, 0]); text(s, lx, ly, size, state, a); } continue; }
-        taken.push([...free[3], 0]); text(s, free[1], free[2], size, state, free[0]);
+        if (!free) { if (this.zoomable && !this.enlarged.has(id)) { const [a, lx, ly, r] = spots.find(o => o[3][0] > 2 && o[3][2] < this.W - 2) || spots[0]; taken.push([...r, 0]); text(s, lx, ly, size, state, a, true); } continue; }
+        taken.push([...free[3], 0]); text(s, free[1], free[2], size, state, free[0], true);
         continue;
       }
       // Names go inside the place, as big as they comfortably fit, on up to three lines.
@@ -268,8 +289,26 @@ export class MapView {
       if (state === 'wrong' || (state === 'right' && !this.names.has(id))) {
         const s = Math.max(0.55, Math.min(1.15, size / 34));
         if (size < 9 && this.enlarged.has(id)) continue;
-        out.push(svg('path', { class: 'mark', 'data-state': state, d: state === 'wrong' ? 'M-6-6 6 6M6-6-6 6' : 'M-7 0-2 5.5 7.5-6', transform: `translate(${x} ${y}) scale(${s})` }));
+        // Step aside when a name is already there. With no room inside the place, its color and name are enough.
+        const room = p.label[3] * K / 2, dy = [0, -24, 24, -36, 36].find(d => (!d || Math.abs(d) + 8 * s < room) && !taken.some(t => overlaps([x - 8 * s, y + d - 8 * s, x + 8 * s, y + d + 8 * s], t)));
+        if (dy == null) continue;
+        out.push(svg('path', { class: 'mark', 'data-state': state, d: state === 'wrong' ? 'M-6-6 6 6M6-6-6 6' : 'M-7 0-2 5.5 7.5-6', transform: `translate(${x} ${y + dy}) scale(${s})` }));
       }
+    }
+    // Tags are nudged apart where they'd run into each other. One with nowhere to go is left out, since the list has it too.
+    const kept = [];
+    for (const { text: t, at, done } of this.tags) {
+      const [x, y] = this.px(places[at].label[0], places[at].label[1]), size = small ? 11 : this.W < 760 ? 14 : 16, words = t.split(' '), lh = size * 1.05;
+      const lines = (words.length > 2 ? [words.slice(0, -1).join(' '), words.at(-1)] : words).map((l, i) => (done && i === 0 ? '\u2713\u00a0' : '') + l);
+      const rects = (dx, dy) => lines.map((l, i) => { const w = textWidth(l, size) * 0.54, cy = y + dy + (i - (lines.length - 1) / 2) * lh; return [x + dx - w, cy - size * 0.42, x + dx + w, cy + size * 0.42]; });
+      const free = [[0, 0], [0, -0.7], [0, 0.7], [-1, 0], [1, 0], [0, -1.4], [0, 1.4], [-1.4, -0.7], [1.4, -0.7], [-1.4, 0.7], [1.4, 0.7]].map(([a, b]) => [a * size, b * size]).find(d => rects(...d).every(r => r[0] > 1 && r[2] < this.W - 1 && !kept.some(o => overlaps(r, o))));
+      if (!free) continue;
+      kept.push(...rects(...free));
+      lines.forEach((l, i) => out.push(svg('text', { class: 'tag', x: x + free[0], y: y + free[1] + (i - (lines.length - 1) / 2) * lh + size * 0.34, 'font-size': size, 'text-anchor': 'middle' }, l)));
+    }
+    if (this.lit && this.zoomable && places[this.lit]) {
+      const p = places[this.lit], size = Math.max((p.box[2] - p.box[0]) * K, (p.box[3] - p.box[1]) * K), [x, y] = this.px(p.label[0], p.label[1]);
+      if (size < 34) out.push(svg('circle', { class: 'ring', 'data-state': 'picked', cx: x, cy: y, r: Math.max(13, size * 0.75) }));
     }
     if (this.water) for (const [s, ux, uy, turn, size] of water) {
       const [x, y] = this.px(ux, uy), px = size * 150 * this.home.k * Math.sqrt(this.view.z), half = textWidth(s, px) * 0.62, cos = Math.cos(turn * Math.PI / 180), sin = Math.sin(turn * Math.PI / 180);

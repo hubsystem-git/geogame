@@ -4,6 +4,8 @@ import { mapGame } from './mapgame.js';
 import { matchGame } from './match.js';
 import { quizGame } from './quiz.js';
 import { resultsScreen } from './results.js';
+import { regionsScreen } from './regions.js';
+import { lessonScreen } from './lesson.js';
 import { MODES, newGame } from './rules.js';
 import * as store from './store.js';
 
@@ -14,7 +16,7 @@ const now = { name: 'start', game: null };
 const ctx = {
   get data() { return data; },
   save: g => store.keepGame(g),
-  begin(setup, options) { go('game', newGame(setup, data, options)); },
+  begin(setup, options) { if (setup.mode === 'learn') go('regions', { setup }); else go('game', newGame(setup, data, options)); },
   go,
 };
 function go(name, game = null) {
@@ -23,6 +25,7 @@ function go(name, game = null) {
   if (name === 'results' && !game.recorded) game.recorded = store.record(game);
   if (name === 'results') store.keepGame(null);
   screen = name === 'start' ? startScreen(ctx) : name === 'results' ? resultsScreen(ctx, game)
+    : name === 'regions' ? regionsScreen(ctx, game.setup) : game.setup.mode === 'learn' ? lessonScreen(ctx, game)
     : MODES[game.setup.mode].onMap ? mapGame(ctx, game) : game.setup.mode === 'match' ? matchGame(ctx, game) : quizGame(ctx, game);
   root.dataset.screen = name;
   root.replaceChildren(screen.el);
@@ -36,7 +39,7 @@ function fitScreen() {
   const keyboard = height < innerHeight * 0.8 || (document.activeElement?.id === 'typed' && height < innerHeight - 120);
   root.dataset.keyboard = keyboard ? 'open' : 'closed';
   root.dataset.layout = innerWidth >= 700 && innerWidth / innerHeight > 1.05 ? 'side' : 'stack';
-  root.dataset.short = height < 720 ? 'yes' : 'no';
+  root.dataset.short = height < 800 ? 'yes' : 'no';
   root.dataset.size = Math.min(innerWidth, innerHeight) < 560 ? 'small' : 'large';
   if (keyboard) scrollTo(0, 0);
 }
@@ -58,7 +61,7 @@ async function boot(saved) {
   // Come back to the same screen after a new version loads. A race can't be paused, so it starts over.
   const g = saved?.game;
   if (g && saved.name === 'game' && g.setup.mode !== 'race') go('game', g);
-  else if (g && saved.name === 'results') go('results', g);
+  else if (g && (saved.name === 'results' || saved.name === 'regions')) go(saved.name, g);
   else go('start');
 }
 const hot = window.claude?.hot;

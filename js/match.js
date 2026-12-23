@@ -13,7 +13,7 @@ export function matchGame(ctx, g) {
   const left = g.ids.map(id => item('place', id, PLACES[id].name)), right = g.right.map(id => item('capital', id, PLACES[id].capital));
   const ends = [...left, ...right], find = (side, id) => ends.find(e => e.dataset.side === side && e.dataset.id === id);
   const board = h('div', { class: 'match', style: `--rows:${g.ids.length}` }, h('div', { class: 'col' }, left), lines, h('div', { class: 'col' }, right));
-  const say = h('p', { class: 'say', role: 'status', 'aria-live': 'polite' }, 'Draw a line from each place to its capital. You can change any line until you check.');
+  const say = h('p', { class: 'say', role: 'status', 'aria-live': 'polite' }, 'Draw a line from each place to its capital, or tap one and then the other. You can change any line until you check.');
   const check = h('button', { type: 'button', class: 'main-button', id: 'check', onclick: press }, 'Check');
   const el = h('main', { class: 'matching' }, bar.el, h('section', { class: 'sheet plate' }, h('div', { class: 'paper' }, board)), h('footer', { class: 'under' }, say, check));
 

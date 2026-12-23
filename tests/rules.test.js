@@ -57,6 +57,14 @@ test('drops that do not count: water, finished places, places already red', () =
   const miss = other(g); R.drop(g, miss); assert.equal(R.drop(g, miss).kind, 'repeat');
   assert.equal(g.wrong.length, 1); assert.equal(g.phase, 'ask');
 });
+test('only finished places and ones already red are spent, so those are the only taps that go nowhere', () => {
+  const g = R.newGame(setup({ mode: 'race' }), lists), first = R.current(g);
+  assert.ok(MAPS.na.ids.every(id => R.spent(g, id) === null));
+  R.drop(g, first); R.next(g, lists); assert.equal(R.spent(g, first), 'finished');
+  const miss = other(g); R.drop(g, miss); assert.equal(R.spent(g, miss), 'repeat');
+  assert.equal(MAPS.na.ids.filter(id => R.spent(g, id)).length, 2);
+  R.drop(g, R.current(g)); R.next(g, lists); assert.equal(R.spent(g, miss), null);
+});
 test('Race It: no limit on guesses, and misses are the ones that took more than one', () => {
   const g = R.newGame(setup({ mode: 'race', map: 'ca' }), lists), id = R.current(g);
   for (let i = 0; i < 6; i++) assert.equal(R.drop(g, other(g)).kind, 'wrong');

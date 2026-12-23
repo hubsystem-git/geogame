@@ -1,9 +1,10 @@
-// The rules of all six modes, with no drawing code. A game is a plain object, so it can be saved as is.
+// The rules of the six scored modes, with no drawing code. (Learn It has its own, in learning.js.) A game is a plain object, so it can be saved as is.
 import { PLACES, MAPS, CANADA, STATES } from './places.js';
 import { readAnswer } from './answers.js';
 
 export const MODES = {
-  place: { name: 'Place It', line: 'Drag each name onto the map', onMap: true },
+  learn: { name: 'Learn It', line: 'A lesson, then a gentle quiz', onMap: true },
+  place: { name: 'Place It', line: 'Put each name on the map', onMap: true },
   race: { name: 'Race It', line: 'The same, against the clock', onMap: true },
   name: { name: 'Name It', line: 'Name the place that lights up', onMap: true },
   match: { name: 'Match It', line: 'Join places to their capitals', onMap: false },
@@ -18,10 +19,10 @@ export const DEFAULTS = { mode: 'place', map: 'na', length: 'short', ask: 'names
 export function applies({ mode, map }) {
   const quiz = mode === 'capital' || mode === 'reverse';
   return {
-    length: map !== 'ca' && mode !== 'match',
+    length: map !== 'ca' && mode !== 'match' && mode !== 'learn',
     ask: MODES[mode].onMap,
     by: quiz || mode === 'name',
-    coach: mode !== 'match',
+    coach: mode !== 'match' && mode !== 'learn',
     type: quiz && map !== 'us',
   };
 }
@@ -77,13 +78,15 @@ export function next(g, lists, random = Math.random) {
   prepare(g, lists, random);
 }
 
-// Place It and Race It: a name was dropped on `id`, or on nothing.
+// A place that can't be guessed any more: it's finished, or it was tried for this name already.
+export const spent = (g, id) => (g.results[id] ? 'finished' : g.wrong.includes(id) ? 'repeat' : null);
+
+// Place It and Race It: a name was put on `id`, or on nothing.
 // The caller moves on with next() after 'right' and after 'missed'.
 export function drop(g, id) {
   const target = current(g);
   if (!id) return { kind: 'nothing' };
-  if (g.results[id]) return { kind: 'finished' };
-  if (g.wrong.includes(id)) return { kind: 'repeat' };
+  if (spent(g, id)) return { kind: spent(g, id) };
   const limited = g.setup.mode === 'place';
   if (id === target) {
     const tries = g.wrong.length + 1;

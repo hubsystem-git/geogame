@@ -1,6 +1,6 @@
-# Sixty-Three: game spec
+# Canada & US Map Game: spec
 
-Sixty-Three is a web game for learning the 13 Canadian provinces and territories, the 50 US states and all 63 capitals. It has six modes and three maps. It’s designed for iPad first, and it also plays on phones and computers from a link that can be shared. A seventh mode, Learn It, follows in a second stage.
+Canada & US Map Game is a web game for learning the 13 Canadian provinces and territories, the 50 US states and all 63 capitals. It has seven modes and three maps. It’s designed for iPad first, and it also plays on phones and computers from a link that can be shared.
 
 ## Maps and lengths
 
@@ -12,24 +12,58 @@ Players pick one of three maps. The two bigger ones also offer a short game of 1
 | US | 50 places | 15 places |
 | Canada + US | 63 places | 15 places (5 Canadian, 10 American) |
 
-Match It always uses the short game, or all 13 places for Canada. DC and US territories such as Puerto Rico are left out, so “territory” always means Yukon, Nunavut or the Northwest Territories.
+Match It always uses the short game, or all 13 places for Canada. Learn It goes one region at a time. DC and US territories such as Puerto Rico are left out, so “territory” always means Yukon, Nunavut or the Northwest Territories.
 
-## The six modes
+## The seven modes
 
-Place It, Race It and Name It use the map and can ask for names or capitals. The other three have no map and are always about capitals.
+Learn It, Place It, Race It and Name It use the map and can ask for names or capitals. The other three have no map and are always about capitals.
 
 | Mode | What you do | Guesses | Score |
 | --- | --- | --- | --- |
-| Place It | Drag each name onto the map | 3 | 3, 2 or 1 points |
+| Learn It | Take a lesson on one region, then a quiz on it | No limit | None |
+| Place It | Put each name on the map | 3 | 3, 2 or 1 points |
 | Race It | Place every name against the clock | No limit | Total time |
 | Name It | Name the highlighted place | 1 | 1 point |
 | Match It | Draw lines from places to capitals | One check at the end | 1 point per pair |
 | Capital Quiz | Give a place’s capital | 1 | 1 point |
 | Reverse Quiz | Give the place a capital belongs to | 1 | 1 point |
 
+### Learn It
+
+Learn It is the gentlest mode. It teaches one part of a map, then quizzes you on just that part, with no score or timer.
+
+1. You pick a region from the map or the list, and the map zooms in to it.
+2. Each place lights up in turn with its name, its capital and a memory hook. For example, Vermont is wide at the top like a V, and New Hampshire beside it is the reverse.
+3. A short quiz follows on only those places. Round 1 is Name It, with choices from the same region, and round 2 is Place It. A miss shows the right answer with its memory hook, and that place comes back until you’ve got them all.
+
+When the setting is capitals, the lesson teaches those instead, with a memory hook for each one. A region counts as learned separately for names and for capitals, and gets a ✓ on the first screen. At the end, the game suggests the next region you haven’t learned.
+
+There are 11 regions, with 3 to 8 places in each:
+
+| Region | Places |
+| --- | --- |
+| Western Canada | British Columbia, Alberta, Saskatchewan, Manitoba |
+| Central and Atlantic Canada | Ontario, Quebec, New Brunswick, Nova Scotia, Prince Edward Island, Newfoundland and Labrador |
+| Northern Canada | Yukon, Northwest Territories, Nunavut |
+| New England | Maine, New Hampshire, Vermont, Massachusetts, Rhode Island, Connecticut |
+| Mid-Atlantic | New York, New Jersey, Pennsylvania, Delaware, Maryland |
+| Southeast | Virginia, West Virginia, Kentucky, Tennessee, North Carolina, South Carolina, Georgia, Florida |
+| South Central | Alabama, Mississippi, Louisiana, Arkansas, Oklahoma, Texas |
+| Great Lakes | Ohio, Michigan, Indiana, Illinois, Wisconsin |
+| Plains | Minnesota, Iowa, Missouri, North Dakota, South Dakota, Nebraska, Kansas |
+| Mountain West | Montana, Idaho, Wyoming, Colorado, Utah, Nevada, Arizona, New Mexico |
+| Pacific | Washington, Oregon, California, Alaska, Hawaii |
+
 ### Place It
 
-Names come up one at a time, in random order, and you drag each one onto the map. In the capitals version, you drag “Montpelier” onto Vermont.
+Names come up one at a time, in random order, and you put each one on the map. In the capitals version, “Montpelier” goes on Vermont.
+
+There are two ways to put a name on the map, here and in every other mode that asks for it:
+
+- **Drag it** onto the place.
+- **Tap the place.** It lights up in purple, and a question beside it asks “Put Vermont here?” Nothing counts until you say yes, and tapping another place moves the light there.
+
+What happens next depends on the guess:
 
 - **Right:** the place turns green and shows its name for the rest of the game. Any reds from earlier guesses clear.
 - **Wrong:** the place you hit turns red and you try again, up to three guesses.
@@ -39,7 +73,7 @@ Names come up one at a time, in random order, and you drag each one onto the map
 
 ### Race It
 
-This is the same drag and drop as Place It, but against the clock. Your score is your total time.
+This is the same as Place It, but against the clock. Your score is your total time.
 
 - **Timer:** it starts after a 3-2-1 countdown and stops when the last name lands. There’s no pause, because a paused map could be studied.
 - **Wrong guesses:** the place you hit turns red, and you keep going until you get it right. The reds then clear.
@@ -55,7 +89,7 @@ One place is highlighted in blue, and you give its name or its capital. You eith
 
 ### Match It
 
-Places are listed on the left and their capitals, in shuffled order, on the right. You draw lines between them and can change any line until you press Check.
+Places are listed on the left and their capitals, in shuffled order, on the right. You draw lines between them, or tap one and then the other, and can change any line until you press Check.
 
 - **Right:** the line turns green and scores 1 point.
 - **Wrong:** the line turns red, and the correct match shows in yellow.
@@ -91,10 +125,10 @@ Players choose everything on the start screen, and the game remembers their last
 | Setting | Choices | Where it applies |
 | --- | --- | --- |
 | Map | Canada, US or Canada + US | All modes |
-| Length | Full or 15 places | US and Canada + US, in every mode except Match It |
-| Ask for | Names or capitals | Place It, Race It and Name It |
+| Length | Full or 15 places | US and Canada + US, in every mode except Match It and Learn It |
+| Ask for | Names or capitals | Learn It, Place It, Race It and Name It |
 | Answer by | Picking from five or typing | Name It, Capital Quiz and Reverse Quiz |
-| Coaching | On or off | All modes except Match It |
+| Coaching | On or off | All modes except Match It and Learn It |
 | State, province or territory question | On or off | Capital Quiz and Reverse Quiz, on the Canada and Canada + US maps |
 
 ### Coaching
@@ -117,14 +151,15 @@ With it on:
 
 ## Look and map
 
-The game looks like a page from a printed atlas, with pale land, soft blue water, thin borders and serif place names. The land stays one color so the four highlight colors stand out, and each of those means the same thing in every mode.
+The game looks like a page from a printed atlas, with pale land, soft blue water, thin borders and serif place names. The land stays one color so the five highlight colors stand out, except on Learn It’s first screen, where each region has its own pale tint. Each highlight color means the same thing in every mode.
 
 | Color | Meaning |
 | --- | --- |
-| Blue | The place being asked about |
+| Blue | The place being asked about, or being taught in Learn It |
 | Green | Right |
 | Red | A wrong guess |
 | Yellow | The right answer, after a miss |
+| Purple | The place you tapped, waiting for a yes |
 
 Red places carry a ✗, and green ones carry their name or a ✓, for people who can’t tell the two colors apart.
 
@@ -136,36 +171,12 @@ Red places carry a ✗, and green ones carry their name or a ✓, for people who
 
 ## When a game ends
 
-Every game ends with the score or time, a list of what was missed, and a button to replay only those. The map modes also show the finished map with every name on it.
+Every scored game ends with the score or time, a list of what was missed, and a button to replay only those. The map modes also show the finished map with every name on it.
 
 - In Race It, “missed” means any place that took more than one guess.
-- Best scores and times are saved in the player’s own browser, separately for each combination of settings. Clearing browser data erases them.
+- Best scores and times are saved in the player’s own browser, separately for each combination of settings. The regions you’ve learned are saved there too. Clearing browser data erases them all.
 - Replays don’t count toward best scores.
 - Race It is the only mode with a timer. A game in any other mode can be left and picked up again from the start screen.
-
-## Second stage: Learn It
-
-Learn It is a gentle seventh mode, built once the first six work. It teaches one part of a map, then quizzes you on just that part.
-
-1. You pick a region, and the map zooms in to it.
-2. Each place lights up in turn with its name, its capital and a memory hook. For example, Vermont is wide at the top like a V, and New Hampshire beside it is the reverse.
-3. A short quiz follows on only those places, using Name It and Place It. There’s no score or timer, and any you miss come back until you’ve got them all.
-
-There are 11 regions, with 3 to 8 places in each:
-
-| Region | Places |
-| --- | --- |
-| Western Canada | British Columbia, Alberta, Saskatchewan, Manitoba |
-| Central and Atlantic Canada | Ontario, Quebec, New Brunswick, Nova Scotia, Prince Edward Island, Newfoundland and Labrador |
-| Northern Canada | Yukon, Northwest Territories, Nunavut |
-| New England | Maine, New Hampshire, Vermont, Massachusetts, Rhode Island, Connecticut |
-| Mid-Atlantic | New York, New Jersey, Pennsylvania, Delaware, Maryland |
-| Southeast | Virginia, West Virginia, Kentucky, Tennessee, North Carolina, South Carolina, Georgia, Florida |
-| South Central | Alabama, Mississippi, Louisiana, Arkansas, Oklahoma, Texas |
-| Great Lakes | Ohio, Michigan, Indiana, Illinois, Wisconsin |
-| Plains | Minnesota, Iowa, Missouri, North Dakota, South Dakota, Nebraska, Kansas |
-| Mountain West | Montana, Idaho, Wyoming, Colorado, Utah, Nevada, Arizona, New Mexico |
-| Pacific | Washington, Oregon, California, Alaska, Hawaii |
 
 ## Left out of the first version
 

@@ -1,6 +1,6 @@
 {
-  "name": "Sixty-Three",
-  "short_name": "Sixty-Three",
+  "name": "Canada & US Map Game",
+  "short_name": "Map Game",
   "description": "A map game for learning Canada's provinces and territories, the US states, and all their capitals.",
   "start_url": "./",
   "display": "standalone",

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Sixty-Three: a map game for learning Canada's provinces and territories, the US states, and all their capitals.",
+  "description": "Canada & US Map Game: learn Canada's provinces and territories, the US states, and all their capitals.",
   "scripts": {
     "start": "npx --yes serve .",
     "test": "node --test",

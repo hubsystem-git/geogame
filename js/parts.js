@@ -4,43 +4,45 @@ import { PLACES } from './places.js';
 import { answersAre, current, tally } from './rules.js';
 import { clock } from './words.js';
 
-export function gameBar(g, { go }) {
-  const timed = g.setup.mode === 'race';
-  const where = h('span', { class: 'where' }), fill = h('i'), score = h('output', { class: timed ? 'score time' : 'score' });
+// quitText: what the "Quit?" box says. show(where, share done, text on the right) updates the bar.
+export function topBar({ go, quitText, timed }) {
+  const where = h('span', { class: 'where' }), fill = h('i'), side = h('output', { class: timed ? 'score time' : 'score' });
   const dialog = h('dialog', { class: 'ask', 'aria-labelledby': 'quit-title' },
-    h('h2', { id: 'quit-title' }, 'Quit this game?'),
-    h('p', null, timed ? 'The clock is still running, and a race can\'t be picked up again later.' : 'You can pick it up again from the start screen.'),
+    h('h2', { id: 'quit-title' }, 'Quit this game?'), h('p', null, quitText),
     h('div', { class: 'row' },
       h('button', { type: 'button', class: 'plain-button', id: 'quit-yes', onclick: () => { dialog.close(); go('start'); } }, 'Quit'),
       h('button', { type: 'button', class: 'main-button', id: 'quit-no', onclick: () => dialog.close() }, 'Keep playing')));
   const el = h('header', { class: 'bar' },
     h('button', { type: 'button', class: 'plain-button', id: 'quit', onclick: () => dialog.showModal() }, 'Quit'),
-    h('div', { class: 'progress' }, where, h('span', { class: 'track' }, fill)), score, dialog);
+    h('div', { class: 'progress' }, where, h('span', { class: 'track' }, fill)), side, dialog);
+  return { el, side, show(text, share, right) { where.textContent = text; fill.style.width = `${100 * share}%`; if (right != null) side.textContent = right; } };
+}
+export function gameBar(g, { go }) {
+  const { mode } = g.setup, timed = mode === 'race', n = g.ids.length;
+  const bar = topBar({ go, timed, quitText: timed ? 'The clock is still running, and a race can\'t be picked up again later.' : 'You can pick it up again from the start screen.' });
   return {
-    el,
+    el: bar.el,
     update() {
-      const matching = g.setup.mode === 'match', n = g.ids.length;
-      const done = matching ? Object.keys(g.links).length : Object.keys(g.results).length;
-      where.textContent = matching ? `${done} of ${n} joined` : `${Math.min(g.at + 1, n)} of ${n}`;
-      fill.style.width = `${100 * done / n}%`;
-      if (timed) score.textContent = clock(g.ms);
-      else score.textContent = matching && g.phase !== 'over' ? '' : `Score ${tally(g).points}`;
+      const matching = mode === 'match', done = Object.keys(matching ? g.links : g.results).length;
+      bar.show(matching ? `${done} of ${n} joined` : `${Math.min(g.at + 1, n)} of ${n}`, done / n,
+        timed ? clock(g.ms) : matching && g.phase !== 'over' ? '' : `Score ${tally(g).points}`);
     },
-    time(text) { score.textContent = text; },
+    time(text) { bar.side.textContent = text; },
   };
 }
 
-// Five buttons. With `pickOnly`, a tap selects instead of answering (used when there's a second part to answer).
+// Up to five buttons. With `pickOnly`, a tap selects instead of answering (used when there's a second part to answer).
 export function choiceList(reply, pickOnly) {
   let g = null;
   const buttons = Array.from({ length: 5 }, (_, i) => h('button', { type: 'button', class: 'choice', id: `choice-${i + 1}`, onclick: () => reply({ choice: i }) }));
   const el = h('div', { class: 'choices', role: 'group', 'aria-label': 'Choices' }, buttons);
   return {
     el, buttons,
-    ask(game) { g = game; buttons.forEach((b, i) => { b.textContent = g.choices[i].text; b.disabled = false; b.removeAttribute('data-state'); if (pickOnly) b.setAttribute('aria-pressed', 'false'); }); },
+    ask(game) { g = game; buttons.forEach((b, i) => { b.hidden = !g.choices[i]; if (b.hidden) return; b.textContent = g.choices[i].text; b.disabled = false; b.removeAttribute('data-state'); if (pickOnly) b.setAttribute('aria-pressed', 'false'); }); },
     select(i) { buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); },
     show(last, id) {
       buttons.forEach((b, i) => {
+        if (!g.choices[i]) return;
         const c = g.choices[i], isAnswer = c.id === id && !c.trap;
         b.disabled = true;
         if (isAnswer) b.setAttribute('data-state', last.blankRight ? 'right' : 'missed');
