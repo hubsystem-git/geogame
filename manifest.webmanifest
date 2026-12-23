@@ -1,0 +1,13 @@
+{
+  "name": "Sixty-Three",
+  "short_name": "Sixty-Three",
+  "description": "A map game for learning Canada's provinces and territories, the US states, and all their capitals.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#b7dae6",
+  "theme_color": "#b7dae6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

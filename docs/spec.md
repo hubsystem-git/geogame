@@ -1,0 +1,172 @@
+# Sixty-Three: game spec
+
+Sixty-Three is a web game for learning the 13 Canadian provinces and territories, the 50 US states and all 63 capitals. It has six modes and three maps. It’s designed for iPad first, and it also plays on phones and computers from a link that can be shared. A seventh mode, Learn It, follows in a second stage.
+
+## Maps and lengths
+
+Players pick one of three maps. The two bigger ones also offer a short game of 15 places, drawn at random each time.
+
+| Map | Full game | Short game |
+| --- | --- | --- |
+| Canada | 13 places | None |
+| US | 50 places | 15 places |
+| Canada + US | 63 places | 15 places (5 Canadian, 10 American) |
+
+Match It always uses the short game, or all 13 places for Canada. DC and US territories such as Puerto Rico are left out, so “territory” always means Yukon, Nunavut or the Northwest Territories.
+
+## The six modes
+
+Place It, Race It and Name It use the map and can ask for names or capitals. The other three have no map and are always about capitals.
+
+| Mode | What you do | Guesses | Score |
+| --- | --- | --- | --- |
+| Place It | Drag each name onto the map | 3 | 3, 2 or 1 points |
+| Race It | Place every name against the clock | No limit | Total time |
+| Name It | Name the highlighted place | 1 | 1 point |
+| Match It | Draw lines from places to capitals | One check at the end | 1 point per pair |
+| Capital Quiz | Give a place’s capital | 1 | 1 point |
+| Reverse Quiz | Give the place a capital belongs to | 1 | 1 point |
+
+### Place It
+
+Names come up one at a time, in random order, and you drag each one onto the map. In the capitals version, you drag “Montpelier” onto Vermont.
+
+- **Right:** the place turns green and shows its name for the rest of the game. Any reds from earlier guesses clear.
+- **Wrong:** the place you hit turns red and you try again, up to three guesses.
+- **Three misses:** the right place turns yellow and the game moves on. The reds clear when the next name comes up, but the yellow stays.
+- **Score:** 3 points on the first guess, 2 on the second, 1 on the third and 0 for a miss.
+- **Not counted as a guess:** a drop in the water, on a finished place, or on a place already red for that name.
+
+### Race It
+
+This is the same drag and drop as Place It, but against the clock. Your score is your total time.
+
+- **Timer:** it starts after a 3-2-1 countdown and stops when the last name lands. There’s no pause, because a paused map could be studied.
+- **Wrong guesses:** the place you hit turns red, and you keep going until you get it right. The reds then clear.
+- **Penalty:** none, beyond the time the extra guesses take.
+
+### Name It
+
+One place is highlighted in blue, and you give its name or its capital. You either pick from five choices or type the answer.
+
+- **Right:** the place turns green and you score 1 point.
+- **Wrong:** the place turns yellow and the correct answer is shown.
+- **Names on the map:** these appear only when the game ends, because seeing them would rule out some of the five choices.
+
+### Match It
+
+Places are listed on the left and their capitals, in shuffled order, on the right. You draw lines between them and can change any line until you press Check.
+
+- **Right:** the line turns green and scores 1 point.
+- **Wrong:** the line turns red, and the correct match shows in yellow.
+
+### Capital Quiz
+
+You complete a sentence: “The capital of Vermont is \_\_\_\_.” You either pick from five choices or type the answer.
+
+A setting adds a second part, with buttons for the type: “Vermont is a (state / province / territory) and its capital is \_\_\_\_.”
+
+### Reverse Quiz
+
+This is the same quiz the other way round: “Montpelier is the capital of \_\_\_\_.” With the setting on, it becomes “Montpelier is the capital of the (state / province / territory) of \_\_\_\_.”
+
+## Checking answers
+
+Wrong choices are picked to be plausible, and typing is forgiving.
+
+- **Choosing a name:** the right answer comes with four nearby places in the same country. Vermont comes with New Hampshire, Maine, Massachusetts and Connecticut.
+- **Choosing a capital:** the right answer comes with three nearby capitals from the same country and one trap, a big city in the same place that isn’t its capital. The trap is Vancouver for British Columbia and Chicago for Illinois.
+
+When the answer is typed:
+
+- Upper or lower case, accents and punctuation don’t matter.
+- Small typos count as right, and the correct spelling is shown.
+- Short forms count, such as PEI, BC, Newfoundland, N Dakota and St Paul.
+- Postal codes such as TX don’t count, unless people say them out loud, like BC. Typing one by mistake doesn’t use up the guess.
+
+## Settings
+
+Players choose everything on the start screen, and the game remembers their last choices.
+
+| Setting | Choices | Where it applies |
+| --- | --- | --- |
+| Map | Canada, US or Canada + US | All modes |
+| Length | Full or 15 places | US and Canada + US, in every mode except Match It |
+| Ask for | Names or capitals | Place It, Race It and Name It |
+| Answer by | Picking from five or typing | Name It, Capital Quiz and Reverse Quiz |
+| Coaching | On or off | All modes except Match It |
+| State, province or territory question | On or off | Capital Quiz and Reverse Quiz, on the Canada and Canada + US maps |
+
+### Coaching
+
+Coaching explains wrong guesses, and it starts on. It helps people learn but can give away later answers, so it can be switched off.
+
+- **Place It and Race It** name the place you hit, such as “That’s Kansas”. In the capitals version, they add its capital.
+- **Name It** shows where the place you picked really is, in red.
+- **The two quizzes** explain your pick, such as “Burlington is Vermont’s biggest city, but Montpelier is the capital”.
+
+### State, province or territory question
+
+This starts off, because it’s easy and slows the game down. With it off, the sentence leaves the type out, since seeing “territory” would narrow the answer to three places.
+
+With it on:
+
+- You score the point only if the type and the blank are both right. A miss shows which part was wrong and the full answer.
+- Canada + US offers all three types, and Canada offers province or territory.
+- The US never asks, because the answer would always be “state”.
+
+## Look and map
+
+The game looks like a page from a printed atlas, with pale land, soft blue water, thin borders and serif place names. The land stays one color so the four highlight colors stand out, and each of those means the same thing in every mode.
+
+| Color | Meaning |
+| --- | --- |
+| Blue | The place being asked about |
+| Green | Right |
+| Red | A wrong guess |
+| Yellow | The right answer, after a miss |
+
+Red places carry a ✗, and green ones carry their name or a ✓, for people who can’t tell the two colors apart.
+
+- **Boundaries** are real ones from [Natural Earth](https://github.com/nvkelso/natural-earth-vector), a public-domain map dataset.
+- **Small places** such as Rhode Island, Delaware and PEI get enlarged boxes beside the map, and the map can be zoomed.
+- **Alaska and Hawaii** sit in boxes on the US map. On Canada + US, Alaska is in its real position and only Hawaii gets a box.
+- **On a touchscreen,** the name being dragged floats just above the finger, so the target stays visible.
+- **Capitals** get a star on the map once their place is finished, where there’s room for it.
+
+## When a game ends
+
+Every game ends with the score or time, a list of what was missed, and a button to replay only those. The map modes also show the finished map with every name on it.
+
+- In Race It, “missed” means any place that took more than one guess.
+- Best scores and times are saved in the player’s own browser, separately for each combination of settings. Clearing browser data erases them.
+- Replays don’t count toward best scores.
+- Race It is the only mode with a timer. A game in any other mode can be left and picked up again from the start screen.
+
+## Second stage: Learn It
+
+Learn It is a gentle seventh mode, built once the first six work. It teaches one part of a map, then quizzes you on just that part.
+
+1. You pick a region, and the map zooms in to it.
+2. Each place lights up in turn with its name, its capital and a memory hook. For example, Vermont is wide at the top like a V, and New Hampshire beside it is the reverse.
+3. A short quiz follows on only those places, using Name It and Place It. There’s no score or timer, and any you miss come back until you’ve got them all.
+
+There are 11 regions, with 3 to 8 places in each:
+
+| Region | Places |
+| --- | --- |
+| Western Canada | British Columbia, Alberta, Saskatchewan, Manitoba |
+| Central and Atlantic Canada | Ontario, Quebec, New Brunswick, Nova Scotia, Prince Edward Island, Newfoundland and Labrador |
+| Northern Canada | Yukon, Northwest Territories, Nunavut |
+| New England | Maine, New Hampshire, Vermont, Massachusetts, Rhode Island, Connecticut |
+| Mid-Atlantic | New York, New Jersey, Pennsylvania, Delaware, Maryland |
+| Southeast | Virginia, West Virginia, Kentucky, Tennessee, North Carolina, South Carolina, Georgia, Florida |
+| South Central | Alabama, Mississippi, Louisiana, Arkansas, Oklahoma, Texas |
+| Great Lakes | Ohio, Michigan, Indiana, Illinois, Wisconsin |
+| Plains | Minnesota, Iowa, Missouri, North Dakota, South Dakota, Nebraska, Kansas |
+| Mountain West | Montana, Idaho, Wyoming, Colorado, Utah, Nevada, Arizona, New Mexico |
+| Pacific | Washington, Oregon, California, Alaska, Hawaii |
+
+## Left out of the first version
+
+The first version has no accounts, no shared leaderboard and no sound, and it’s in English only.

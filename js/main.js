@@ -1,0 +1,65 @@
+// Starts the game and switches between screens.
+import { startScreen } from './start.js';
+import { mapGame } from './mapgame.js';
+import { matchGame } from './match.js';
+import { quizGame } from './quiz.js';
+import { resultsScreen } from './results.js';
+import { MODES, newGame } from './rules.js';
+import * as store from './store.js';
+
+const root = document.getElementById('app');
+let data = null, screen = null;
+const now = { name: 'start', game: null };
+
+const ctx = {
+  get data() { return data; },
+  save: g => store.keepGame(g),
+  begin(setup, options) { go('game', newGame(setup, data, options)); },
+  go,
+};
+function go(name, game = null) {
+  screen?.end?.();
+  Object.assign(now, { name, game });
+  if (name === 'results' && !game.recorded) game.recorded = store.record(game);
+  if (name === 'results') store.keepGame(null);
+  screen = name === 'start' ? startScreen(ctx) : name === 'results' ? resultsScreen(ctx, game)
+    : MODES[game.setup.mode].onMap ? mapGame(ctx, game) : game.setup.mode === 'match' ? matchGame(ctx, game) : quizGame(ctx, game);
+  root.dataset.screen = name;
+  root.replaceChildren(screen.el);
+  screen.begin?.();
+}
+
+// Shrink to the space above an on-screen keyboard, and pick a side-by-side or stacked layout from the shape that's left.
+function fitScreen() {
+  const v = window.visualViewport, height = v && v.scale < 1.05 ? v.height : innerHeight;
+  root.style.height = `${Math.round(height)}px`;
+  const keyboard = height < innerHeight * 0.8 || (document.activeElement?.id === 'typed' && height < innerHeight - 120);
+  root.dataset.keyboard = keyboard ? 'open' : 'closed';
+  root.dataset.layout = innerWidth >= 700 && innerWidth / innerHeight > 1.05 ? 'side' : 'stack';
+  root.dataset.size = Math.min(innerWidth, innerHeight) < 560 ? 'small' : 'large';
+  if (keyboard) scrollTo(0, 0);
+}
+addEventListener('resize', fitScreen);
+window.visualViewport?.addEventListener('resize', fitScreen);
+
+async function boot(saved) {
+  fitScreen();
+  try {
+    const fonts = Promise.all(['400 16px "Caslon Text"', '400 16px "Caslon Display"', '400 16px Cabin', '600 16px Cabin'].map(f => document.fonts.load(f))).catch(() => {});
+    const res = await fetch('data/maps.json');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await res.json();
+    await Promise.race([fonts, new Promise(done => setTimeout(done, 2500))]);
+  } catch {
+    document.getElementById('loading').textContent = 'The maps didn\'t load. Check your connection, then reload the page.';
+    return;
+  }
+  // Come back to the same screen after a new version loads. A race can't be paused, so it starts over.
+  const g = saved?.game;
+  if (g && saved.name === 'game' && g.setup.mode !== 'race') go('game', g);
+  else if (g && saved.name === 'results') go('results', g);
+  else go('start');
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ ...now }));
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
