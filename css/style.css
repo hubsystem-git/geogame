@@ -345,6 +345,7 @@ button { cursor: pointer; touch-action: manipulation; }
 /* ---------- list it ---------- */
 .listing { display: grid; grid-template: "bar" auto "page" minmax(0, 1fr) / minmax(0, 1fr); height: 100%; padding: 0 12px 12px; }
 .listing .where { font: 400 27px/1.05 var(--serif); font-variant-numeric: tabular-nums; }
+@media (max-width: 699px) { .listing .where { font-size: 21px; white-space: normal; text-wrap: balance; } .listing .bar .plain-button { margin-right: 0; } .listing .track { display: none; } } /* "provinces and territories" is long */
 .listing #stop { margin-right: 0; }
 .listing .plate { width: min(100%, 1240px); height: 100%; }
 .listing .paper { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; padding: 18px 20px 0; overflow: hidden; }

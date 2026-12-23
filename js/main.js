@@ -41,9 +41,11 @@ function fitScreen() {
   root.style.setProperty('--seen', root.style.height);
   const keyboard = height < innerHeight * 0.8 || (document.activeElement?.id === 'typed' && height < innerHeight - 120);
   root.dataset.keyboard = keyboard ? 'open' : 'closed';
-  root.dataset.layout = innerWidth >= 700 && innerWidth / innerHeight > 1.05 ? 'side' : 'stack';
+  const side = innerWidth >= 700 && innerWidth / innerHeight > 1.05;
+  root.dataset.layout = side ? 'side' : 'stack';
   root.dataset.short = height < 800 ? 'yes' : 'no';
-  root.dataset.size = Math.min(innerWidth, innerHeight) < 560 ? 'small' : 'large';
+  // The compact layout is for phones, and for a short window with everything stacked, like half of an iPad's screen, so the map still gets room.
+  root.dataset.size = Math.min(innerWidth, innerHeight) < 560 || (!side && innerHeight < 800) ? 'small' : 'large';
   if (keyboard) scrollTo(0, 0);
 }
 addEventListener('resize', fitScreen);
