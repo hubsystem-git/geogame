@@ -46,10 +46,7 @@ export function startScreen({ data, go, begin }) {
   const resume = kept && h('button', { type: 'button', class: 'resume', id: 'resume', onclick: () => go('game', kept) },
     h('b', null, 'Pick up where you left off'), h('small', null, `${MODES[kept.setup.mode].name}, ${MAPS[kept.setup.map].name}, ${kept.setup.mode === 'match' ? Object.keys(kept.links).length + ' of ' + kept.ids.length + ' joined' : Object.keys(kept.results).length + ' of ' + kept.ids.length + ' done'}`));
 
-  form.append(h('header', null, h('h1', null, 'Sixty-Three'),
-    // Share and comment buttons when the game is opened on claude.ai. Does nothing anywhere else.
-    h('claude-header'),
-    h('p', null, '13 provinces and territories, 50 states, 63 capitals.')),
+  form.append(h('header', null, h('h1', null, 'Sixty-Three'), h('p', null, '13 provinces and territories, 50 states, 63 capitals.')),
     ...[resume].filter(Boolean), maps, modes, settings, h('footer', null, bestLine, startButton));
 
   function paint() {

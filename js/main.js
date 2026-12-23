@@ -36,6 +36,7 @@ function fitScreen() {
   const keyboard = height < innerHeight * 0.8 || (document.activeElement?.id === 'typed' && height < innerHeight - 120);
   root.dataset.keyboard = keyboard ? 'open' : 'closed';
   root.dataset.layout = innerWidth >= 700 && innerWidth / innerHeight > 1.05 ? 'side' : 'stack';
+  root.dataset.short = height < 720 ? 'yes' : 'no';
   root.dataset.size = Math.min(innerWidth, innerHeight) < 560 ? 'small' : 'large';
   if (keyboard) scrollTo(0, 0);
 }
