@@ -22,7 +22,8 @@ export function progressMenu(refresh) {
       if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
     } });
   const title = text => h('h2', { id: 'progress-title' }, text);
-  const button = (id, text, onclick, main, focus) => h('button', { type: 'button', id, class: main ? 'main-button' : 'plain-button', autofocus: focus, onclick }, text);
+  const button = (id, text, onclick, main) => h('button', { type: 'button', id, class: main ? 'main-button' : 'plain-button', onclick }, text);
+  const focusDone = () => dialog.querySelector('#progress-done').focus({ preventScroll: true });
 
   function main(message) {
     const p = store.progress(), lessons = p.learned.names.length + p.learned.capitals.length, scores = Object.keys(p.best).length, total = lessons + scores;
@@ -55,12 +56,12 @@ export function progressMenu(refresh) {
       const added = store.addProgress(found), news = list([added.lessons && count(added.lessons, 'lesson'), added.scores && count(added.scores, 'best score')]);
       if (news) changed = true;
       main(news ? `Added ${news}.${added.kept ? ' Scores that were already as good stayed as they were.' : ''}` : 'You already have everything in that code.');
-      dialog.querySelector('#progress-done').focus();
+      focusDone();
     };
     box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); load(); } });
     parts.push(h('section', null, h('h3', null, 'Load a code'), h('div', { class: 'load' }, box, button('load', 'Load', load)), status));
 
-    parts.push(h('div', { class: 'row' }, total || p.game ? button('delete', 'Delete progress', () => sure(total)) : null, button('progress-done', 'Done', () => dialog.close(), true, true)));
+    parts.push(h('div', { class: 'row' }, total || p.game ? button('delete', 'Delete progress', () => sure(total)) : null, button('progress-done', 'Done', () => dialog.close(), true)));
     dialog.replaceChildren(...parts);
   }
 
@@ -68,9 +69,14 @@ export function progressMenu(refresh) {
     dialog.replaceChildren(...[title('Delete your progress?'),
       h('p', null, 'This erases your best scores, your finished lessons and any unfinished game from this device. You can\'t undo it.'),
       hasCode ? h('p', null, 'If you might want your scores and lessons back, copy the code first.') : null,
-      h('div', { class: 'row' }, button('delete-no', 'Keep it', () => main()), button('delete-yes', 'Delete', () => { store.deleteProgress(); changed = true; main('Deleted.'); dialog.querySelector('#progress-done').focus(); }, true))].filter(Boolean));
+      h('div', { class: 'row' }, button('delete-no', 'Keep it', () => main()), button('delete-yes', 'Delete', () => { store.deleteProgress(); changed = true; main('Deleted.'); focusDone(); }, true))].filter(Boolean));
     dialog.querySelector('#delete-no').focus();
   }
 
-  return { dialog, button: h('button', { type: 'button', class: 'plain-button corner', id: 'progress', onclick: () => { changed = false; main(); dialog.showModal(); dialog.scrollTop = 0; } }, 'Your progress') };
+  function open() {
+    changed = false;
+    // Filled in only once it's open. Otherwise the text box can take the focus and bring up a keyboard.
+    dialog.replaceChildren(); dialog.showModal(); main(); focusDone();
+  }
+  return { dialog, button: h('button', { type: 'button', class: 'plain-button corner', id: 'progress', onclick: open }, 'Your progress') };
 }
