@@ -35,3 +35,19 @@ export function keptGame() {
 // Regions finished in Learn It, kept separately for names and capitals.
 export const learned = ask => (saved.learned?.[ask] || []).filter(id => REGION[id]);
 export function markLearned(region, ask) { const l = (saved.learned ??= {}); l[ask] = [...new Set([...(l[ask] || []), region])]; write(); }
+
+// Everything that counts as progress, for the menu on the start screen.
+export const progress = () => ({ learned: { names: learned('names'), capitals: learned('capitals') }, best: { ...saved.best }, game: !!keptGame() });
+export function deleteProgress() { delete saved.learned; delete saved.best; delete saved.game; write(); }
+// Adds progress from a code. Lessons add up, and the better of two scores wins, so nothing already here is lost.
+export function addProgress(from) {
+  const added = { lessons: 0, scores: 0, kept: 0 };
+  for (const ask of ['names', 'capitals']) for (const region of from.learned[ask]) if (!learned(ask).includes(region)) { markLearned(region, ask); added.lessons++; }
+  for (const [key, b] of Object.entries(from.best)) {
+    const before = saved.best?.[key], mode = key.split('/')[0];
+    // A time from a code is rounded down to a tenth of a second, so the same time isn't an improvement.
+    if (beats(mode, b, before && mode === 'race' ? { ms: Math.floor(before.ms / 100) * 100 } : before)) { (saved.best ??= {})[key] = { ...b, on: Date.now() }; added.scores++; } else added.kept++;
+  }
+  write();
+  return added;
+}

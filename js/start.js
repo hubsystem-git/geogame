@@ -5,6 +5,7 @@ import { MAPS } from './places.js';
 import { MODES, applies, gameSize, isShort } from './rules.js';
 import { clock } from './words.js';
 import { REGION, regionsOn } from './lessons.js';
+import { progressMenu } from './progress.js';
 import * as store from './store.js';
 
 // Symbols for the key, drawn on a 32-unit square.
@@ -21,10 +22,11 @@ const symbol = key => svg('svg', { class: 'symbol', viewBox: '0 0 32 32', 'aria-
 
 export function startScreen({ data, go, begin }) {
   let s = store.setup(), map = null;
-  const host = h('div', { class: 'view' });
+  const host = h('div', { class: 'view', 'aria-hidden': 'true' });
   const kept = store.keptGame();
   const form = h('form', { class: kept ? 'key has-resume' : 'key', onsubmit: e => { e.preventDefault(); store.saveSetup(s); begin(s); } });
-  const el = h('main', { class: 'start' }, h('section', { class: 'sheet', 'aria-hidden': 'true' }, host), form);
+  const menu = progressMenu(() => go('start'));
+  const el = h('main', { class: 'start' }, h('section', { class: 'sheet' }, host, menu.button), form, menu.dialog);
   const change = part => { s = { ...s, ...part }; store.saveSetup(s); paint(); };
 
   const radio = (group, value, body, cls) => h('label', { class: cls },

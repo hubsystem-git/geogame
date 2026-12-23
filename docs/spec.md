@@ -175,9 +175,22 @@ Red places carry a ✗, and green ones carry their name or a ✓, for people who
 Every scored game ends with the score or time, a list of what was missed, and a button to replay only those. The map modes also show the finished map with every name on it.
 
 - In Race It, “missed” means any place that took more than one guess.
-- Best scores and times are saved in the player’s own browser, separately for each combination of settings. The regions you’ve learned are saved there too. Clearing browser data erases them all.
+- Best scores and times are kept separately for each combination of settings.
 - Replays don’t count toward best scores.
 - Race It is the only mode with a timer. A game in any other mode can be left and picked up again from the start screen.
+
+## Saved progress
+
+Best scores, finished lessons, settings and one unfinished game are saved in the player’s own browser, on that device only. Nothing is sent anywhere.
+
+**Your progress**, a button on the start screen’s map, opens a small menu:
+
+- **What’s saved:** the number of finished lessons and best scores.
+- **Copy code:** a code holds the finished lessons and best scores, to load on another device or keep as a backup. It’s hexadecimal, in groups of four, and usually 16 to 52 digits long. An unfinished game isn’t included.
+- **Load a code:** small letters, spaces and missing dashes are all fine, and typing mistakes are caught. Loading adds to what’s there and keeps the better of any two scores, so nothing is lost.
+- **Delete progress:** erases best scores, finished lessons and the unfinished game, after asking once. Settings stay.
+
+On an iPad or iPhone, Safari clears a site’s saved data if you go 7 days without using it, but not in the Home Screen version ([WebKit’s policy](https://webkit.org/tracking-prevention/)). The menu points this out to anyone playing in Safari.
 
 ## Left out of the first version
 

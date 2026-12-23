@@ -222,6 +222,26 @@ button { cursor: pointer; touch-action: manipulation; }
 .ask h2 { font: 400 27px/1.1 var(--serif); }
 .ask p { margin: 10px 0 20px; color: var(--soft); }
 
+/* ---------- the progress menu ---------- */
+.corner { position: absolute; right: 18px; bottom: 18px; min-height: 44px; }
+.saved { width: min(470px, calc(100vw - 20px)); max-width: none; max-height: calc(var(--seen, 100vh) - 16px); padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.saved p { margin: 8px 0 0; color: var(--ink); line-height: 1.35; }
+.saved .small { color: var(--soft); font-size: 15px; }
+.saved h3 { margin: 18px 0 7px; font: 600 17px/1.2 var(--sans); }
+.code { display: block; margin-bottom: 9px; padding: 9px 12px; background: var(--wash); outline: 1px solid var(--rule); font: 600 17px/1.5 ui-monospace, Menlo, Consolas, monospace; -webkit-touch-callout: default; -webkit-user-select: all; user-select: all; }
+.load { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; }
+.load textarea { display: block; width: 100%; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--paper); color: inherit; font: 400 17px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: none; -webkit-user-select: text; user-select: text; }
+.load textarea::placeholder { color: var(--soft); font-family: var(--sans); opacity: 1; }
+.saved .status { min-height: 1.35em; font-weight: 600; }
+.saved .status[data-kind=problem] { color: var(--wrong-ink); }
+.saved .row { margin-top: 16px; }
+/* With an on-screen keyboard up, keep just what's needed to type a code. */
+[data-keyboard=open] .saved { margin-top: 8px; }
+[data-keyboard=open] .saved .take, [data-keyboard=open] .saved > p { display: none; }
+[data-keyboard=open][data-size=small][data-layout=side] .saved { padding: 10px 16px; }
+[data-keyboard=open][data-size=small][data-layout=side] .saved > :not(section) { display: none; }
+[data-keyboard=open][data-size=small][data-layout=side] .saved h3 { margin-top: 0; }
+
 /* ---------- choices and typing ---------- */
 .prompt { font: 400 21px/1.2 var(--serif); text-align: center; text-wrap: balance; }
 .choices { display: grid; gap: 8px; }

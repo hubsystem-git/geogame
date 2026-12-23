@@ -36,6 +36,7 @@ function go(name, game = null) {
 function fitScreen() {
   const v = window.visualViewport, height = v && v.scale < 1.05 ? v.height : innerHeight;
   root.style.height = `${Math.round(height)}px`;
+  root.style.setProperty('--seen', root.style.height);
   const keyboard = height < innerHeight * 0.8 || (document.activeElement?.id === 'typed' && height < innerHeight - 120);
   root.dataset.keyboard = keyboard ? 'open' : 'closed';
   root.dataset.layout = innerWidth >= 700 && innerWidth / innerHeight > 1.05 ? 'side' : 'stack';
