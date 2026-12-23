@@ -72,7 +72,7 @@ export function mapGame(ctx, g) {
   }
 
   // ---------- Place It and Race It ----------
-  const tile = naming ? null : nameTile({ page: el, views: [...boxes, main], ready: () => live && !busy && g.phase === 'ask',
+  const tile = naming ? null : nameTile({ page: el, views: [...boxes, main], ready: () => live && !busy && g.phase === 'ask', askFirst: !racing,
     land: id => land(id).kind === 'right', blocked: id => spent(g, id) && afterDrop(g, { kind: spent(g, id) }, current(g), id),
     say: text => { say.textContent = text; say.dataset.kind = 'nothing'; } });
   const pips = racing ? null : h('div', { class: 'pips', role: 'img' });

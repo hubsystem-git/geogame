@@ -61,7 +61,7 @@ Names come up one at a time, in random order, and you put each one on the map. I
 There are two ways to put a name on the map, here and in every other mode that asks for it:
 
 - **Drag it** onto the place.
-- **Tap the place.** It lights up in purple, and a question beside it asks “Put Vermont here?” Nothing counts until you say yes, and tapping another place moves the light there.
+- **Tap the place.** It lights up in purple, and a question beside it asks “Put Vermont here?” Nothing counts until you say yes, and tapping another place moves the light there. Race It skips the question.
 
 What happens next depends on the guess:
 
@@ -76,6 +76,7 @@ What happens next depends on the guess:
 This is the same as Place It, but against the clock. Your score is your total time.
 
 - **Timer:** it starts after a 3-2-1 countdown and stops when the last name lands. There’s no pause, because a paused map could be studied.
+- **Tapping:** a tap is a guess straight away, with no question to answer first.
 - **Wrong guesses:** the place you hit turns red, and you keep going until you get it right. The reds then clear.
 - **Penalty:** none, beyond the time the extra guesses take.
 

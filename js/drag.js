@@ -4,7 +4,8 @@ import { h, wait, calm } from './dom.js';
 // page: the element the floating label and the question are added to. views: maps to drop on, enlarged boxes first.
 // ready(): whether a name can be placed now. land(id): handles a guess and returns true if it was right.
 // blocked(id): a message if that place can't be guessed. say(text): shows a message.
-export function nameTile({ page, views, ready, land, blocked, say }) {
+// askFirst: whether a tapped place waits for a yes. Without it, a tap is a guess straight away.
+export function nameTile({ page, views, ready, land, blocked, say, askFirst = true }) {
   const word = h('span', { class: 'word' });
   const el = h('button', { type: 'button', class: 'tile', id: 'tile' }, h('span', { class: 'grip', 'aria-hidden': 'true' }), word);
   const every = fn => views.forEach(fn);
@@ -102,6 +103,7 @@ export function nameTile({ page, views, ready, land, blocked, say }) {
       if (!ready()) return;
       const found = spot(x, y, kind === 'mouse' ? 6 : 14), why = found && blocked(found.id);
       if (why) say(why);
+      if (!askFirst) { if (found && !why) land(found.id); return; }
       pick(found && !why ? { ...found, at: found.view.onDrawing(x, y) } : null);
       if (picked && kind === 'mouse') yes.focus({ preventScroll: true });
     },
