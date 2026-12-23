@@ -362,6 +362,10 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-layout=side][data-short=yes] .key.has-resume header h1 { width: 5.6em; font-size: 26px; white-space: normal; }
 [data-layout=side][data-short=yes] .has-resume header p { display: none; }
 [data-layout=side][data-short=no] .key.has-resume { gap: 8px; }
+@media (max-height: 720px) {
+  [data-layout=side] .rows[data-many] { gap: 5px; }
+  [data-layout=side] .rows[data-many] .region { min-height: 40px; padding-block: 2px; }
+}
 @media (max-height: 700px) {
   [data-layout=side] .key header p { display: none; }
 }

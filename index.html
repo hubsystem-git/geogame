@@ -21,6 +21,19 @@
   <div class="loading"><h1>Canada &amp; US Map Game</h1><p id="loading">Unfolding the maps…</p></div>
 </div>
 <noscript>This game needs JavaScript.</noscript>
+<script>
+// Just after an update, a browser can hold a mix of old and new files that don't fit together.
+// If that stops the game from starting, fetch them all again, once.
+addEventListener('error', async () => {
+  if (!document.getElementById('loading')) return;
+  try {
+    if (sessionStorage.getItem('refetched')) return;
+    sessionStorage.setItem('refetched', 'yes');
+    await Promise.all(performance.getEntriesByType('resource').map(r => fetch(r.name, { cache: 'reload' })));
+    location.reload();
+  } catch { /* leave the loading message up */ }
+});
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

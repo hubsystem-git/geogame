@@ -58,6 +58,7 @@ async function boot(saved) {
     document.getElementById('loading').textContent = 'The maps didn\'t load. Check your connection, then reload the page.';
     return;
   }
+  try { sessionStorage.removeItem('refetched'); } catch { /* blocked storage */ } // see index.html
   // Come back to the same screen after a new version loads. A race can't be paused, so it starts over.
   const g = saved?.game;
   if (g && saved.name === 'game' && g.setup.mode !== 'race') go('game', g);
