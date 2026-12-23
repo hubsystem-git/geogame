@@ -202,7 +202,7 @@ button { cursor: pointer; touch-action: manipulation; }
 [data-layout=stack] .play[data-kind=learn] { grid-template: "bar" auto "sheet" minmax(0, 1fr) "tray" clamp(300px, 35vh, 390px) / minmax(0, 1fr); }
 [data-layout=stack] .play[data-kind=pick] { grid-template: "bar" auto "sheet" minmax(0, 1fr) "tray" auto / minmax(0, 1fr); }
 [data-layout=stack] .rows[data-many] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-layout=stack] .lesson .words, [data-layout=stack] .lesson .row { width: min(100%, 620px); margin-inline: auto; }
+[data-layout=stack] .lesson .words, [data-layout=stack] .lesson .row, [data-layout=stack] .lesson .seg { width: min(100%, 620px); margin-inline: auto; }
 [data-layout=stack] .lesson .choices { display: flex; flex-wrap: wrap; justify-content: center; }
 [data-layout=stack] .lesson .choice { flex: 0 1 246px; }
 /* After a miss with little room, keep only the right answer and the wrong pick, so the explanation and the map both fit. */
@@ -321,7 +321,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .key header h1 { font: 400 52px/1 var(--display); text-wrap: balance; }
 [data-layout=side] .key header h1 { font-size: clamp(37px, 3.4vw, 43px); white-space: nowrap; }
 .key header p { margin-top: 3px; color: var(--soft); text-wrap: balance; }
-.key legend, .key input[type=radio] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.key legend, .key input[type=radio], .lesson legend, .lesson input[type=radio] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 .maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .map-choice { position: relative; display: grid; justify-items: center; align-content: end; gap: 2px; padding: 6px 4px 5px; border: 1.5px solid var(--rule); border-radius: 3px; background: var(--sea); font-weight: 600; font-size: 15px; text-align: center; cursor: pointer; }
 .map-choice svg { height: 46px; max-width: 100%; fill: var(--land); stroke: var(--line); stroke-width: .7; }
@@ -348,6 +348,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .toggle i::after { content: ""; display: block; width: 23px; height: 23px; margin: 3px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
 .toggle input:checked + i { background: var(--plum); border-color: var(--plum); }
 .toggle input:checked + i::after { transform: translateX(22px); background: var(--plum-ink); }
+.note { grid-column: 1 / -1; color: var(--soft); line-height: 1.35; text-wrap: balance; }
 label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; z-index: 1; }
 .resume { display: grid; gap: 1px; padding: 7px 14px; border: 1.5px solid var(--plum); border-radius: 3px; background: var(--plum-wash); text-align: left; line-height: 1.25; }
 .resume small { font-size: 15px; color: var(--soft); }
@@ -452,6 +453,7 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-size=small] .rows[data-many] .region small { display: none; }
 [data-size=small] .rows[data-many] .region em { font-size: 0; }
 [data-size=small] .rows[data-many] .region em::before { content: "\2713"; font-size: 16px; }
+[data-size=small] .rows[data-many] .region em[data-half]::before { content: "1/2"; font-size: 14px; }
 [data-size=small] .lesson h1 { font-size: 30px; }
 [data-size=small] .hook { font-size: 17px; line-height: 1.36; }
 [data-size=small] .lesson .choice, [data-size=small][data-layout=stack] .play[data-by=pick] .choice { flex: 0 1 calc(50% - 3px); font-size: 15px; }

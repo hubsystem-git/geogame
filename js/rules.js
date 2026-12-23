@@ -20,7 +20,7 @@ export function applies({ mode, map }) {
   const quiz = mode === 'capital' || mode === 'reverse';
   return {
     length: map !== 'ca' && mode !== 'match' && mode !== 'learn',
-    ask: MODES[mode].onMap,
+    ask: MODES[mode].onMap && mode !== 'learn',
     by: quiz || mode === 'name',
     coach: mode !== 'match' && mode !== 'learn',
     type: quiz && map !== 'us',

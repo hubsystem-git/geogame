@@ -16,7 +16,7 @@ Match It always uses the short game, or all 13 places for Canada. Learn It goes 
 
 ## The seven modes
 
-Learn It, Place It, Race It and Name It use the map and can ask for names or capitals. The other three have no map and are always about capitals.
+Learn It, Place It, Race It and Name It use the map, and cover names as well as capitals. The other three have no map and are always about capitals.
 
 | Mode | What you do | Guesses | Score |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Learn It is the gentlest mode. It teaches one part of a map, then quizzes you on
 2. Each place lights up in turn with its name, its capital and a memory hook. For example, Vermont is wide at the top like a V, and New Hampshire beside it is the reverse.
 3. A short quiz follows on only those places. Round 1 is Name It, with choices from the same region, and round 2 is Place It. A miss shows the right answer with its memory hook, and that place comes back until you’ve got them all.
 
-When the setting is capitals, the lesson teaches those instead, with a memory hook for each one. A region counts as learned separately for names and for capitals, and gets a ✓ on the first screen. At the end, the game suggests the next region you haven’t learned.
+Each region has two lessons that work this way: one on its names, then one on its capitals, with a memory hook for each. The main button at the end leads from the names to the capitals, and from there to the next region’s names. You can skip a region’s capitals for now, or start with them by using the switch on the region’s introduction. The first screen shows which lessons are finished.
 
 There are 11 regions, with 3 to 8 places in each:
 
@@ -127,7 +127,7 @@ Players choose everything on the start screen, and the game remembers their last
 | --- | --- | --- |
 | Map | Canada, US or Canada + US | All modes |
 | Length | Full or 15 places | US and Canada + US, in every mode except Match It and Learn It |
-| Ask for | Names or capitals | Learn It, Place It, Race It and Name It |
+| Ask for | Names or capitals | Place It, Race It and Name It |
 | Answer by | Picking from five or typing | Name It, Capital Quiz and Reverse Quiz |
 | Coaching | On or off | All modes except Match It and Learn It |
 | State, province or territory question | On or off | Capital Quiz and Reverse Quiz, on the Canada and Canada + US maps |

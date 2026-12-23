@@ -18,11 +18,11 @@ A map game for learning Canada's 13 provinces and territories, the 50 US states,
 | Capital Quiz | "The capital of Vermont is ____." | 1 point each |
 | Reverse Quiz | "Montpelier is the capital of ____." | 1 point each |
 
-Every game works with Canada, the US, or both together. The two bigger maps can be played in full or as a quick 15. Everything played on the map can ask for names or capitals, and answers can be picked from five or typed. Coaching explains wrong guesses, and it can be switched off.
+Every game works with Canada, the US, or both together. The two bigger maps can be played in full or as a quick 15. Everything played on the map can cover names or capitals, and answers can be picked from five or typed. Coaching explains wrong guesses, and it can be switched off.
 
 To put a name on the map, drag it there, or tap the place and say yes when the game asks. Race It skips the question, so a tap counts right away.
 
-Learn It has 11 regions, with 3 to 8 places in each. Every place lights up in turn with its name, its capital and something to remember it by. Then come two rounds of questions on just those places, and any you miss come back until you've got them all.
+Learn It has 11 regions, with 3 to 8 places in each. A region has two lessons, one on its names and one on its capitals, and the game leads from one to the other and then to the next region. In a lesson, the places light up in turn with something to remember each one by. Then come two rounds of questions on just those places, and any you miss come back until you've got them all.
 
 The full rules are in [docs/spec.md](docs/spec.md).
 

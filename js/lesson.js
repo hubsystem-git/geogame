@@ -3,7 +3,7 @@ import { h, svg, wait, calm } from './dom.js';
 import { MapView } from './mapview.js';
 import { PLACES, MAPS } from './places.js';
 import { REGION, hookFor } from './lessons.js';
-import { asked, carryOn, lastPage, newLesson, nextRegion, reply, startRound, turnPage } from './learning.js';
+import { asked, carryOn, lastPage, newLesson, nextLesson, reply, startRound, turnPage } from './learning.js';
 import { said } from './words.js';
 import { topBar, choiceList } from './parts.js';
 import { nameTile } from './drag.js';
@@ -14,7 +14,8 @@ const NUMBER = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eigh
 const start = text => text[0].toUpperCase() + text.slice(1);
 
 export function lessonScreen({ data, go, save }, g) {
-  const region = REGION[g.region], { ids } = region, n = ids.length, { ask, map } = g.setup, capitals = ask === 'capitals';
+  const region = REGION[g.region], { ids } = region, n = ids.length, { map } = g.setup;
+  let { ask } = g.setup, capitals = ask === 'capitals'; // can still change on the introduction
   const label = id => (capitals ? PLACES[id].capital : PLACES[id].name);
   let live = true;
 
@@ -63,18 +64,22 @@ export function lessonScreen({ data, go, save }, g) {
     main.annotate();
     el.classList.toggle('tappable', g.stage === 'place' && g.phase === 'ask');
     const round = g.stage === 'name' ? 'Round 1 of 2' : g.stage === 'place' ? 'Round 2 of 2' : '';
-    if (g.stage === 'lesson') bar.show(g.step < 0 ? `${n} ${placeWord(region)}` : `${g.step + 1} of ${n}`, (g.step + 1) / n, 'Lesson');
+    if (g.stage === 'lesson') bar.show(g.step < 0 ? `${n} ${placeWord(region)}` : `${g.step + 1} of ${n}`, (g.step + 1) / n, capitals ? 'Capitals' : 'Names');
     else bar.show(`${g.got.length} of ${n} learned`, g.got.length / n, round);
   }
 
   // ---------- the lesson ----------
+  const choice = a => h('label', { class: 'seg-choice' }, h('input', { type: 'radio', name: 'which', id: `learn-${a}`, checked: a === ask, onchange: () => { ask = g.setup.ask = a; capitals = a === 'capitals'; page(false); } }),
+    h('span', null, `${store.learned(a).includes(region.id) ? '\u2713 ' : ''}${a === 'capitals' ? 'Capitals' : 'Names'}`));
   function page(move = true) {
     const id = ids[g.step], p = PLACES[id];
     back.disabled = g.step < 0;
     next.textContent = g.step < 0 ? 'Show me the first one' : lastPage(g) ? 'Try the quiz' : 'Next';
     if (!id) {
       hook.textContent = region.intro;
-      panel.replaceChildren(h('div', { class: 'words' }, h('h1', null, region.name), hook), next);
+      const had = document.activeElement?.name === 'which';
+      panel.replaceChildren(h('div', { class: 'words' }, h('h1', null, region.name), hook), h('fieldset', { class: 'seg' }, h('legend', null, 'What to learn'), choice('names'), choice('capitals')), next);
+      if (had) panel.querySelector(':checked').focus();
     } else {
       hook.textContent = hookFor(id, ask);
       const star = svg('svg', { viewBox: '-7 -7 14 14', 'aria-hidden': 'true' }, svg('path', { d: 'M0-5.6 1.4-1.8 5.4-1.7 2.2.8 3.4 4.7 0 2.4-3.4 4.7-2.2.8-5.4-1.7-1.4-1.8z' }));
@@ -131,22 +136,27 @@ export function lessonScreen({ data, go, save }, g) {
 
   // ---------- the end ----------
   function finished() {
-    const learned = store.learned(ask), after = nextRegion(region.id, map, learned), other = capitals ? 'names' : 'capitals', otherDone = store.learned(other).includes(region.id);
+    const after = nextLesson(g, store.learned), here = after?.region === region.id, both = capitals && store.learned('names').includes(region.id);
+    const skip = here && !capitals ? nextLesson(g, store.learned, true) : null;
+    // A region needs only one introduction, so its second lesson opens on the first place.
+    const open = to => go('game', newLesson(to.region, map, to.ask, to.region === region.id ? 0 : -1));
     const button = (id, text, onclick, main) => h('button', { type: 'button', id, class: main ? 'main-button' : 'plain-button', onclick }, text);
     panel.replaceChildren(h('div', { class: 'words' }, h('h1', null, `You know ${region.said || region.name}`),
-      h('p', { class: 'hook' }, capitals ? `That's all ${NUMBER[n]} capitals.` : `That's all ${NUMBER[n]} ${placeWord(region)}, by name and on the map.`),
-      after ? null : h('p', { class: 'hook' }, 'It was the last region, so you\'re ready for the whole map.')),
+      h('p', { class: 'hook' }, both ? `That's all ${NUMBER[n]} ${placeWord(region)} and their capitals.` : capitals ? `That's all ${NUMBER[n]} capitals.` : `That's all ${NUMBER[n]} ${placeWord(region)}, by name and on the map.`),
+      after ? null : h('p', { class: 'hook' }, 'It was the last lesson, so you\'re ready for the whole map.')),
     h('div', { class: 'row' },
-      after ? button('next-region', `Next: ${after.name}`, () => go('game', newLesson(after.id, map, ask)), true)
+      after ? button('next-lesson', `Next: ${here ? `the ${after.ask}` : `${REGION[after.region].name}${after.ask === 'capitals' ? ' capitals' : ''}`}`, () => open(after), true)
         : button('play-place', 'Try Place It', () => { store.saveSetup({ ...store.setup(), mode: 'place', map, ask }); go('start'); }, true),
-      otherDone ? null : button('other', `Now its ${other}`, () => go('game', newLesson(region.id, map, other))),
-      button('again', 'Go over it again', () => go('game', newLesson(region.id, map, ask))),
-      button('all-regions', 'All regions', () => go('regions', { setup: { map, ask } }))));
+      skip && skip.region !== region.id ? button('skip', 'Skip to the next region', () => open(skip)) : null,
+      capitals && !both && !here ? button('its-names', 'Learn the names', () => open({ region: region.id, ask: 'names' })) : null,
+      button('again', 'Go over it again', () => open({ region: region.id, ask })),
+      button('all-regions', 'All regions', () => go('regions', { setup: { map } }))));
     paint(); bar.show(`${n} of ${n} learned`, 1, 'Done'); frame();
   }
 
   const keys = e => {
     if (e.target.closest?.('dialog, button') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.target.name === 'which' && e.key.startsWith('Arrow')) return;
     if (g.stage === 'lesson' && (e.key === 'ArrowRight' || e.key === 'Enter')) forward();
     else if (g.stage === 'lesson' && e.key === 'ArrowLeft' && g.step >= 0) back.click();
     else if (g.stage === 'name' && g.phase === 'ask' && /^[1-5]$/.test(e.key) && g.choices[+e.key - 1]) name(+e.key - 1);
@@ -159,7 +169,7 @@ export function lessonScreen({ data, go, save }, g) {
       if (g.stage === 'lesson' && g.step < 0 && !calm()) { // start with the whole map, then move in
         page(false); wait(700).then(() => { if (live && !main.framed) { main.framed = true; frame(1100); } });
       } else {
-        if (g.stage === 'lesson') page();
+        if (g.stage === 'lesson') { page(g.step > 0); if (!g.step) frame(0); } // straight on from this region's other lesson, so the map stays put
         else if (g.stage === 'done') finished();
         else { if (g.phase === 'shown') carryOn(g); if (g.stage === 'done') finished(); else question(); }
       }

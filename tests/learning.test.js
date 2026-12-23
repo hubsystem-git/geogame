@@ -51,8 +51,39 @@ test('misses come back until everything is right, in both rounds', () => {
     assert.deepEqual([...g.got].sort(), [...r.ids].sort());
   }
 });
-test('the next region skips ones already learned, and runs out when all are done', () => {
-  assert.equal(L.nextRegion('new-england', 'us', ['new-england']).id, 'mid-atlantic');
-  assert.equal(L.nextRegion('pacific', 'us', ['pacific']).id, 'new-england');
-  assert.equal(L.nextRegion('west', 'ca', ['west', 'east', 'north']), null);
+// Follows the main button from a region's first lesson until nothing's left, and says which lessons came up.
+function follow(map, start, { skip = false, done = { names: [], capitals: [] } } = {}) {
+  const path = []; let at = start;
+  while (at) {
+    path.push(`${at.region} ${at.ask}`); if (!done[at.ask].includes(at.region)) done[at.ask].push(at.region);
+    assert.ok(path.length < 60, 'goes round in circles');
+    const g = L.newLesson(at.region, map, at.ask), to = L.nextLesson(g, a => done[a]), over = skip && at.ask === 'names' ? L.nextLesson(g, a => done[a], true) : null;
+    at = over && over.region !== at.region ? over : to;
+  }
+  return path;
+}
+const both = r => [`${r.id} names`, `${r.id} capitals`];
+
+test('lessons run names, then capitals, region by region, on every map', () => {
+  for (const map of ['ca', 'us', 'na']) assert.deepEqual(follow(map, { region: regionsOn(map)[0].id, ask: 'names' }), regionsOn(map).flatMap(both));
+});
+test('starting partway carries on from there, then picks up what came before', () => {
+  assert.deepEqual(follow('ca', { region: 'east', ask: 'names' }), ['east names', 'east capitals', 'north names', 'north capitals', 'west names', 'west capitals']);
+});
+test('names already learned in several regions: capitals fill in one region at a time', () => {
+  const done = { names: ['west', 'east'], capitals: [] };
+  assert.deepEqual(follow('ca', { region: 'west', ask: 'capitals' }, { done }), ['west capitals', 'east capitals', 'north names', 'north capitals']);
+});
+test('skipping capitals each time goes through all the names first, then offers the capitals', () => {
+  const path = follow('ca', { region: 'west', ask: 'names' }, { skip: true });
+  assert.deepEqual(path.slice(0, 3), ['west names', 'east names', 'north names']); assert.deepEqual([...path.slice(3)].sort(), ['east capitals', 'north capitals', 'west capitals']);
+});
+test('someone doing only capitals keeps getting capitals, with the names after that', () => {
+  const path = follow('us', { region: 'new-england', ask: 'capitals' }), us = regionsOn('us');
+  assert.deepEqual(path.slice(0, us.length), us.map(r => `${r.id} capitals`)); assert.deepEqual([...path.slice(us.length)].sort(), us.map(r => `${r.id} names`).sort());
+});
+test('a region opens on its names, or on its capitals once the names are done', () => {
+  const done = (names, capitals) => a => ({ names, capitals })[a];
+  assert.equal(L.lessonFor('west', done([], [])), 'names'); assert.equal(L.lessonFor('west', done(['west'], [])), 'capitals');
+  assert.equal(L.lessonFor('west', done([], ['west'])), 'names'); assert.equal(L.lessonFor('west', done(['west'], ['west'])), 'names');
 });

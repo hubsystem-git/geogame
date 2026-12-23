@@ -45,10 +45,11 @@ export function startScreen({ data, go, begin }) {
     pair('ask', 'Ask for', [['names', 'Names'], ['capitals', 'Capitals']]),
     pair('by', 'Answer by', [['pick', 'Pick from 5'], ['type', 'Type it']]),
     toggle('type', 'State, province or territory', 'Pick the type as well, for no extra points'),
-    toggle('coach', 'Coaching', 'Explains each wrong guess'));
+    toggle('coach', 'Coaching', 'Explains each wrong guess'),
+    h('p', { class: 'note', 'data-setting': 'lessons' }, 'Each region has two lessons: its names, then its capitals.'));
   const bestLine = h('p', { class: 'best' }), startButton = h('button', { type: 'submit', class: 'main-button', id: 'start' });
   const resume = kept && h('button', { type: 'button', class: 'resume', id: 'resume', onclick: () => go('game', kept) },
-    h('b', null, 'Pick up where you left off'), h('small', null, kept.setup.mode === 'learn' ? `Learn It, ${REGION[kept.region].name}` : `${MODES[kept.setup.mode].name}, ${MAPS[kept.setup.map].name}, ${kept.setup.mode === 'match' ? Object.keys(kept.links).length + ' of ' + kept.ids.length + ' joined' : Object.keys(kept.results).length + ' of ' + kept.ids.length + ' done'}`));
+    h('b', null, 'Pick up where you left off'), h('small', null, kept.setup.mode === 'learn' ? `Learn It, ${REGION[kept.region].name}${kept.setup.ask === 'capitals' ? ' capitals' : ''}` : `${MODES[kept.setup.mode].name}, ${MAPS[kept.setup.map].name}, ${kept.setup.mode === 'match' ? Object.keys(kept.links).length + ' of ' + kept.ids.length + ' joined' : Object.keys(kept.results).length + ' of ' + kept.ids.length + ' done'}`));
 
   form.append(h('header', null, h('h1', null, 'Canada & US Map Game'), h('p', null, '13 provinces and territories, 50 states, 63 capitals.')),
     ...[resume].filter(Boolean), maps, modes, settings, h('footer', null, bestLine, startButton));
@@ -56,13 +57,13 @@ export function startScreen({ data, go, begin }) {
   function paint() {
     for (const input of form.querySelectorAll('input[type=radio]')) input.checked = String(s[input.name]) === input.value;
     for (const key of ['type', 'coach']) form.querySelector(`#set-${key}`).checked = s[key];
-    const on = applies(s);
+    const on = { ...applies(s), lessons: s.mode === 'learn' };
     for (const row of settings.children) row.hidden = !on[row.dataset.setting];
     form.querySelector('#length-full').nextSibling.textContent = `All ${MAPS[s.map].ids.length}`;
     startButton.textContent = s.mode === 'learn' ? 'Pick a region' : `Start ${MODES[s.mode].name}`;
     if (s.mode === 'learn') {
-      const list = regionsOn(s.map), done = list.filter(r => store.learned(s.ask).includes(r.id)).length;
-      bestLine.textContent = done ? `${done} of ${list.length} regions learned` : `${list.length} short lessons, no score`;
+      const list = regionsOn(s.map), done = ['names', 'capitals'].reduce((sum, ask) => sum + list.filter(r => store.learned(ask).includes(r.id)).length, 0);
+      bestLine.textContent = done ? `${done} of ${list.length * 2} lessons finished` : `${list.length * 2} short lessons, no score`;
     }
     const b = store.best(s), size = gameSize(s);
     if (s.mode !== 'learn') bestLine.textContent = b ? (s.mode === 'race' ? `Your best time: ${clock(b.ms)}` : `Your best: ${b.points} of ${b.outOf}`)

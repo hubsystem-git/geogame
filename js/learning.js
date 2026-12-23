@@ -4,7 +4,8 @@ import { PLACES } from './places.js';
 import { REGION, regionsOn } from './lessons.js';
 import { shuffle } from './rules.js';
 
-export const newLesson = (region, map, ask) => ({ setup: { mode: 'learn', map, ask }, region, stage: 'lesson', step: -1, queue: [], got: [], picked: null, phase: 'ask', choices: null });
+// Each region has two lessons: its names, then its capitals. One opens on the region's introduction (step -1) or straight on its first place (0).
+export const newLesson = (region, map, ask, step = -1) => ({ setup: { mode: 'learn', map, ask }, region, stage: 'lesson', step, queue: [], got: [], picked: null, phase: 'ask', choices: null });
 export const placesIn = g => REGION[g.region].ids;
 export const asked = g => g.queue[0];
 
@@ -36,8 +37,20 @@ export function carryOn(g, random = Math.random) {
   return g.stage;
 }
 
-// The next region to suggest: the first one not learned yet, looking onward from here and then from the top.
-export function nextRegion(region, map, learned) {
-  const list = regionsOn(map), i = list.findIndex(r => r.id === region);
-  return [...list.slice(i + 1), ...list.slice(0, i)].find(r => !learned.includes(r.id)) || null;
+// Below, done('names') and done('capitals') list the regions finished so far.
+
+// Which of a region's lessons to open with.
+export const lessonFor = (region, done) => (done('names').includes(region) && !done('capitals').includes(region) ? 'capitals' : 'names');
+
+// The lesson that follows this one: { region, ask }, or null once there's nothing left.
+// That's the same region's capitals after its names, then the next region with something left, looking onward and then from the top.
+// With `skip`, this region's capitals are left for later.
+export function nextLesson({ region, setup: { map, ask } }, done, skip = false) {
+  const left = (r, a) => !done(a).includes(r), list = regionsOn(map).map(r => r.id), i = list.indexOf(region), onward = [...list.slice(i + 1), ...list.slice(0, i)];
+  if (ask === 'names' && !skip && left(region, 'capitals')) return { region, ask: 'capitals' };
+  // Someone who leaves out the names or the capitals here probably wants to do the same in the next region.
+  const only = skip ? 'names' : ask === 'capitals' && left(region, 'names') ? 'capitals' : null, same = only && onward.find(r => left(r, only));
+  if (same) return { region: same, ask: only };
+  const next = [...onward, region].find(r => left(r, 'names') || left(r, 'capitals'));
+  return next ? { region: next, ask: left(next, 'names') ? 'names' : 'capitals' } : null;
 }
