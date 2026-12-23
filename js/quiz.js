@@ -2,7 +2,7 @@
 import { h, wait } from './dom.js';
 import { PLACES, MAPS } from './places.js';
 import { answer, asksForType, current, next } from './rules.js';
-import { afterQuiz, said } from './words.js';
+import { afterQuiz, notCounted, said } from './words.js';
 import { gameBar, choiceList, typeBox } from './parts.js';
 
 export function quizGame(ctx, g) {
@@ -37,7 +37,7 @@ export function quizGame(ctx, g) {
     if (typeAsked && !type && !r.giveUp) { say.textContent = 'Pick the type in the sentence too.'; return; }
     const id = current(g), last = answer(g, { ...r, type });
     if (last.empty) return;
-    if (last.code) { say.textContent = 'Type the full name. Postal codes don\'t count, but that didn\'t use up your guess.'; return; }
+    if (last.code || last.short) { say.textContent = notCounted(last); return; }
     save(g); showAnswer(last, id);
     if (last.right) wait(last.typo ? 1900 : 850).then(() => live && advance());
     else if (!typed) nextButton.focus({ preventScroll: true });

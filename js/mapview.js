@@ -265,7 +265,7 @@ export class MapView {
           const roomy = size > base ? 0.72 : size <= 11 && this.zoomable ? 1.1 : 0.96; // small type may just touch a border, as in print
           if (wide > aw * roomy || lines.length * lh > ah * (size > base ? 0.5 : 0.98)) continue;
           let dy = 0; const star = starAt.get(id), rect = d => [x - wide / 2, y + d - lines.length * lh / 2, x + wide / 2, y + d + lines.length * lh / 2];
-          if (star) { const s = [star[0] - 5, star[1] - 5, star[0] + 5, star[1] + 5]; if (overlaps(rect(0), s)) { const up = star[1] - 6 - (y + lines.length * lh / 2), down = star[1] + 6 - (y - lines.length * lh / 2); dy = Math.abs(up) < Math.abs(down) ? up : down; if (Math.abs(dy) > ah / 2 - lh * 0.4) dy = Math.abs(up) < Math.abs(down) ? down : up; } }
+          if (star) { const s = [star[0] - 5, star[1] - 5, star[0] + 5, star[1] + 5]; if (overlaps(rect(0), s)) { const up = star[1] - 6 - (y + lines.length * lh / 2), down = star[1] + 6 - (y - lines.length * lh / 2), room = ah / 2 - lh * 0.4; dy = [up, down].sort((a, b) => Math.abs(a) - Math.abs(b)).find(d => Math.abs(d) <= room) ?? 0; if (!dy) starAt.delete(id); } } // no room for both, so the name wins
           const r = rect(dy);
           // Skip a name that would be cut off by the edge of an enlarged box.
           if (this.zoomable || (r[0] > 0 && r[2] < this.W && r[1] > 0 && r[3] < this.H)) { lines.forEach((l, i) => text(l, x, y + dy + (i - (lines.length - 1) / 2) * lh + size * 0.34, size, state)); taken.push([...r, id]); }

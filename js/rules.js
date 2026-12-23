@@ -1,4 +1,4 @@
-// The rules of the six scored modes, with no drawing code. (Learn It has its own, in learning.js.) A game is a plain object, so it can be saved as is.
+// The rules of the seven scored modes, with no drawing code. (Learn It has its own, in learning.js.) A game is a plain object, so it can be saved as is.
 import { PLACES, MAPS, CANADA, STATES } from './places.js';
 import { readAnswer } from './answers.js';
 
@@ -7,27 +7,30 @@ export const MODES = {
   place: { name: 'Place It', line: 'Put each name on the map', onMap: true },
   race: { name: 'Race It', line: 'The same, against the clock', onMap: true },
   name: { name: 'Name It', line: 'Name the place that lights up', onMap: true },
+  list: { name: 'List It', line: 'Type them all from memory', onMap: true },
   match: { name: 'Match It', line: 'Join places to their capitals', onMap: false },
   capital: { name: 'Capital Quiz', line: 'Given a place, name its capital', onMap: false },
   reverse: { name: 'Reverse Quiz', line: 'Given a capital, name its place', onMap: false },
 };
 export const GUESSES = 3;
 export const SHORT = 15;
-export const DEFAULTS = { mode: 'place', map: 'na', length: 'short', ask: 'names', by: 'pick', coach: true, type: false };
+export const DEFAULTS = { mode: 'place', map: 'na', length: 'short', ask: 'names', by: 'pick', strict: false, coach: true, type: false };
 
 // Which settings mean anything for this mode and map.
-export function applies({ mode, map }) {
-  const quiz = mode === 'capital' || mode === 'reverse';
+export function applies({ mode, map, by }) {
+  const quiz = mode === 'capital' || mode === 'reverse', own = ['match', 'learn', 'list'].includes(mode); // these set their own length, and explain things their own way
   return {
-    length: map !== 'ca' && mode !== 'match' && mode !== 'learn',
+    length: map !== 'ca' && !own,
     ask: MODES[mode].onMap && mode !== 'learn',
     by: quiz || mode === 'name',
-    coach: mode !== 'match' && mode !== 'learn',
+    strict: mode === 'list' || ((quiz || mode === 'name') && by === 'type'), // whether a typed answer has to be spelled right
+    coach: !own,
     type: quiz && map !== 'us',
   };
 }
 export const asksForType = s => applies(s).type && s.type;
-export const isShort = s => s.map !== 'ca' && (s.mode === 'match' || s.length === 'short');
+export const isStrict = s => !!(applies(s).strict && s.strict);
+export const isShort = s => s.map !== 'ca' && (s.mode === 'match' || (applies(s).length && s.length === 'short'));
 export const gameSize = s => (isShort(s) ? SHORT : MAPS[s.map].ids.length);
 // Whether answers are place names or capitals.
 export const answersAre = s => (s.mode === 'capital' || (applies(s).ask && s.ask === 'capitals') ? 'capitals' : 'names');
@@ -35,7 +38,7 @@ export const answersAre = s => (s.mode === 'capital' || (applies(s).ask && s.ask
 // Best scores are kept separately for each combination of the settings that apply.
 export function bestKey(s) {
   const on = applies(s), part = k => (on[k] ? String(s[k]) : '-');
-  return [s.mode, s.map, ...['length', 'ask', 'by', 'coach', 'type'].map(part)].join('/');
+  return [s.mode, s.map, ...['length', 'ask', 'by', 'coach', 'type'].map(part), ...(isStrict(s) ? ['strict'] : [])].join('/');
 }
 
 export function shuffle(list, random = Math.random) {
@@ -63,6 +66,7 @@ export function fiveChoices(id, ask, lists, random = Math.random) {
 export function newGame(setup, lists, { ids, replay = false, random = Math.random } = {}) {
   const g = { setup: { ...setup }, ids: ids ? shuffle(ids, random) : drawPlaces(setup, random), at: 0, results: {}, wrong: [], phase: 'ask', ms: 0, replay };
   if (setup.mode === 'match') { g.right = shuffle(g.ids, random); g.links = {}; }
+  if (setup.mode === 'list') { g.hinted = []; g.hint = null; }
   prepare(g, lists, random);
   return g;
 }
@@ -104,6 +108,7 @@ export function drop(g, id) {
 }
 
 // Name It and both quizzes. `reply` is { choice } (an index), { text } or { giveUp: true }, plus { type } when that's asked.
+// An answer that isn't really one, like a postal code, comes back with { empty }, { code } or { short } and doesn't use up the guess.
 export function answer(g, reply) {
   const id = current(g), ask = answersAre(g.setup);
   let got = { right: false, typo: false, other: null, trap: false, code: false };
@@ -111,8 +116,8 @@ export function answer(g, reply) {
     const c = g.choices[reply.choice];
     got = c.id === id && !c.trap ? { ...got, right: true } : { ...got, other: c.id, trap: !!c.trap };
   } else if (!reply.giveUp) {
-    got = readAnswer(reply.text, id, ask);
-    if (got.empty || got.code) return got;
+    got = readAnswer(reply.text, id, ask, isStrict(g.setup));
+    if (got.empty || got.code || got.short) return got;
   }
   const typeAsked = asksForType(g.setup), typeRight = !typeAsked || reply.type === PLACES[id].type;
   const right = got.right && typeRight;
@@ -131,6 +136,32 @@ export const unlink = (g, place) => { delete g.links[place]; };
 export function checkMatches(g) {
   for (const id of g.ids) { const right = g.links[id] === id; g.results[id] = { right, tries: 1, points: right ? 1 : 0 }; }
   g.phase = 'over'; g.at = g.ids.length;
+}
+
+// List It: names go on the list in any order, and a hint can help with one that's missing.
+// `results` holds the ones named so far, and the rest too once the game is over.
+export const unlisted = g => g.ids.filter(id => !g.results[id]);
+export function addToList(g, id) {
+  if (!g.ids.includes(id)) return 'elsewhere';
+  if (g.results[id]) return 'already';
+  const alone = !g.hinted.includes(id);
+  g.results[id] = { right: true, tries: alone ? 1 : 2, points: alone ? 1 : 0 };
+  if (g.hint?.id === id) g.hint = null;
+  if (!unlisted(g).length) endList(g);
+  return 'added';
+}
+// Each hint says more about the same missing place, up to `steps`. The one after that starts on a different place.
+export function takeHint(g, steps) {
+  if (g.hint && g.hint.step < steps) g.hint.step++;
+  else {
+    const left = unlisted(g), id = left.find(i => !g.hinted.includes(i)) || left.find(i => i !== g.hint?.id) || left[0];
+    g.hint = { id, step: 1 };
+    if (!g.hinted.includes(id)) g.hinted.push(id);
+  }
+}
+export function endList(g) {
+  for (const id of unlisted(g)) g.results[id] = { right: false, tries: 1, points: 0 };
+  g.phase = 'over'; g.at = g.ids.length; g.hint = null;
 }
 
 // ---------- scoring ----------

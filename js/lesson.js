@@ -169,7 +169,7 @@ export function lessonScreen({ data, go, save }, g) {
       if (g.stage === 'lesson' && g.step < 0 && !calm()) { // start with the whole map, then move in
         page(false); wait(700).then(() => { if (live && !main.framed) { main.framed = true; frame(1100); } });
       } else {
-        if (g.stage === 'lesson') { page(g.step > 0); if (!g.step) frame(0); } // straight on from this region's other lesson, so the map stays put
+        if (g.stage === 'lesson') { page(g.step > 0); if (g.step < 1) frame(0); } // straight on from this region's other lesson, so the map stays put
         else if (g.stage === 'done') finished();
         else { if (g.phase === 'shown') carryOn(g); if (g.stage === 'done') finished(); else question(); }
       }

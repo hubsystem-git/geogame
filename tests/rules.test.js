@@ -87,6 +87,18 @@ test('a postal code or an empty box does not use up the guess', () => {
   R.answer(g, { text: R.current(g) }); R.answer(g, { text: '  ' });
   assert.equal(g.phase, 'ask'); assert.deepEqual(g.results, {});
 });
+test('strict spelling applies only where answers are typed, and keeps its own best scores', () => {
+  const strict = o => setup({ strict: true, ...o }), on = o => R.isStrict(strict(o));
+  for (const o of [{ mode: 'list' }, { mode: 'name', by: 'type' }, { mode: 'capital', by: 'type' }, { mode: 'reverse', by: 'type' }]) { assert.ok(on(o)); assert.notEqual(R.bestKey(strict(o)), R.bestKey(setup(o))); }
+  for (const o of [{ mode: 'place', by: 'type' }, { mode: 'race' }, { mode: 'match' }, { mode: 'learn', by: 'type' }, { mode: 'name', by: 'pick' }, { mode: 'capital', by: 'pick' }]) { assert.ok(!on(o)); assert.equal(R.bestKey(strict(o)), R.bestKey(setup(o))); }
+});
+test('strict spelling: a typo is a miss, and a short form does not use up the guess', () => {
+  const start = (strict, o = {}) => { const g = R.newGame(setup({ mode: 'name', by: 'type', map: 'ca', strict, ...o }), lists, { ids: ['PE'] }); return g; };
+  const forgiving = start(false); assert.deepEqual([R.answer(forgiving, { text: 'Prince Edwrd Island' }).right, forgiving.results.PE.points], [true, 1]);
+  const typo = start(true), last = R.answer(typo, { text: 'Prince Edwrd Island' }); assert.deepEqual([last.right, last.misspelled, typo.results.PE.points, typo.phase], [false, true, 0, 'shown']);
+  const short = start(true); assert.ok(R.answer(short, { text: 'PEI' }).short); assert.deepEqual([short.phase, short.results], ['ask', {}]); assert.ok(R.answer(short, { text: 'PRINCE EDWARD ISLAND' }).right); assert.equal(short.results.PE.points, 1);
+  const both = start(true, { mode: 'capital', type: true }), r = R.answer(both, { text: 'Charlottown', type: 'province' }); assert.deepEqual([r.right, r.misspelled, r.typeRight, both.results.PE.points], [false, true, true, 0]);
+});
 test('Match It: lines can be redrawn, each end holds one line, 1 point per right pair', () => {
   const g = R.newGame(setup({ mode: 'match', map: 'ca' }), lists), [a, b, ...rest] = g.ids;
   R.link(g, a, b); R.link(g, b, b); assert.equal(g.links[a], undefined);
@@ -94,6 +106,25 @@ test('Match It: lines can be redrawn, each end holds one line, 1 point per right
   R.link(g, a, b); R.link(g, b, a);
   R.checkMatches(g); const t = R.tally(g);
   assert.equal(t.points, 11); assert.equal(t.outOf, 13); assert.deepEqual([...t.missed].sort(), [a, b].sort());
+});
+test('List It: names in any order, once each, until they are all there', () => {
+  const g = R.newGame(setup({ mode: 'list', map: 'us', length: 'short' }), lists);
+  assert.equal(g.ids.length, 50); assert.equal(R.addToList(g, 'ON'), 'elsewhere'); assert.equal(R.addToList(g, 'TX'), 'added'); assert.equal(R.addToList(g, 'TX'), 'already');
+  assert.equal(R.unlisted(g).length, 49); assert.equal(g.phase, 'ask');
+  for (const id of R.unlisted(g)) R.addToList(g, id);
+  assert.equal(g.phase, 'over'); assert.deepEqual([R.tally(g).points, R.tally(g).outOf, R.tally(g).missed.length], [50, 50, 0]);
+});
+test('List It: each hint says more about one missing place, and a hinted name does not score', () => {
+  const g = R.newGame(setup({ mode: 'list', map: 'ca' }), lists);
+  R.takeHint(g, 4); const first = g.hint.id; assert.deepEqual(g.hint, { id: first, step: 1 }); for (const step of [2, 3, 4]) { R.takeHint(g, 4); assert.deepEqual(g.hint, { id: first, step }); }
+  R.takeHint(g, 4); const second = g.hint.id; assert.notEqual(second, first); assert.equal(g.hint.step, 1);
+  R.addToList(g, first); assert.equal(g.hint.id, second); R.addToList(g, second); assert.equal(g.hint, null);
+  R.addToList(g, R.unlisted(g)[0]); R.endList(g);
+  const t = R.tally(g); assert.deepEqual([t.points, t.firstTry, t.later, t.missed.length], [1, 1, 2, 10]); assert.equal(g.phase, 'over');
+});
+test('List It: with one place left, hints can only be about that one', () => {
+  const g = R.newGame(setup({ mode: 'list', map: 'ca' }), lists); for (const id of R.unlisted(g).slice(1)) R.addToList(g, id);
+  const last = R.unlisted(g)[0]; for (let i = 0; i < 9; i++) { R.takeHint(g, 4); assert.equal(g.hint.id, last); }
 });
 test('best scores are separate for each combination that matters', () => {
   assert.notEqual(R.bestKey(setup({ coach: true })), R.bestKey(setup({ coach: false })));

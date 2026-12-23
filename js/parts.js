@@ -53,7 +53,7 @@ export function choiceList(reply, pickOnly) {
 }
 
 // One text box that stays put between questions, so an on-screen keyboard doesn't keep closing.
-// With `onType`, the sentence shows the answer, so a wrong one stays in the box, marked in red.
+// With `onType`, the sentence shows the answer, so a wrong one stays in the box, marked in red. So does a misspelled one, to compare.
 export function typeBox(reply, onNext, label, onType) {
   let open = false, g = null;
   const input = h('input', { type: 'text', id: 'typed', 'aria-label': label, placeholder: label, autocomplete: 'off', autocorrect: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done' });
@@ -66,7 +66,7 @@ export function typeBox(reply, onNext, label, onType) {
     ask(game) { g = game; open = true; input.value = ''; input.removeAttribute('data-state'); skip.hidden = go.hidden = false; input.focus({ preventScroll: true }); },
     show(last, id) {
       open = false; skip.hidden = go.hidden = true;
-      if (onType && !last.blankRight) { if (input.value.trim()) input.setAttribute('data-state', 'wrong'); return; }
+      if ((onType || last.misspelled) && !last.blankRight) { if (input.value.trim()) input.setAttribute('data-state', 'wrong'); return; }
       input.value = answersAre(g.setup) === 'capitals' ? PLACES[id].capital : PLACES[id].name;
       input.setAttribute('data-state', last.blankRight ? 'right' : 'missed');
     },

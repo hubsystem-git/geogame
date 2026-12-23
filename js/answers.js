@@ -1,11 +1,12 @@
-// Reads typed answers: forgives case, accents, punctuation, short forms and small typos.
+// Reads typed answers. Case, accents and punctuation never matter. Forgiving spelling also takes short forms and small typos,
+// and strict spelling wants the whole name with every letter right.
 import { PLACES } from './places.js';
 
 const NAME_FORMS = {
   BC: ['bc'],
   PE: ['pei', 'pe island', 'prince edward'],
   NL: ['newfoundland', 'nfld', 'newfoundland labrador'],
-  NT: ['nwt', 'northwest territory', 'nw territories', 'nw territory'],
+  NT: ['nwt', 'nw territories', 'nw territory'],
   YT: ['yukon territory'],
   SK: ['sask'],
   CA: ['cali'],
@@ -15,31 +16,37 @@ const NAME_FORMS = {
 };
 const CAPITAL_FORMS = {
   QC: ['quebec', 'ville de quebec'],
-  NL: ['st john', 'saint john'],
   UT: ['salt lake', 'slc'],
   OK: ['okc'],
   NV: ['carson'],
   MO: ['jefferson', 'jeff city'],
 };
+// Whole names that can be written another way, which even strict spelling takes. "St" and "Saint" are handled below.
+const WHOLE = { names: { YT: ['yukon territory'], NY: ['new york state'], WA: ['washington state'] }, capitals: { QC: ['quebec'] } };
 // "N Dakota", "W Virginia", "N Mexico", "St Paul"
 const SHORT_WORDS = { north: ['n', 'no', 'nth'], south: ['s', 'so', 'sth'], west: ['w'], new: ['n'], nova: ['n'], saint: ['st'], st: ['saint'] };
 
 // Lower-case letters only, so "Québec", "P.E.I." and "yellow knife" all compare cleanly.
 export const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/&/g, ' and ').replace(/['’`.]/g, '').replace(/[^a-z]+/g, ' ').trim();
-const squash = text => plain(text).replace(/^the /, '').replace(/ /g, '');
+const words = text => plain(text).replace(/^the /, ''), squash = text => words(text).replace(/ /g, '');
 
 function forms(name, extra = []) {
   const [first, ...rest] = plain(name).split(' ');
   const swapped = (SHORT_WORDS[first] || []).map(w => [w, ...rest].join(' '));
   return [...new Set([name, ...swapped, ...extra].map(squash))];
 }
+// The spellings that strict spelling takes, with spaces in the right places.
+const spellings = (name, extra = []) => [name, ...extra].map(words).flatMap(n => [n, n.replace(/^st /, 'saint '), n.replace(/^saint /, 'st ')]);
+
+// Well known, but not on any list here.
+const OUTSIDE = { washingtondc: 'Washington, DC', dc: 'Washington, DC', districtofcolumbia: 'Washington, DC', puertorico: 'Puerto Rico', guam: 'Guam', virginislands: 'The Virgin Islands', usvirginislands: 'The Virgin Islands', americansamoa: 'American Samoa' };
 
 const tables = {
-  names: Object.values(PLACES).map(p => ({ id: p.id, forms: forms(p.name, NAME_FORMS[p.id]) })),
+  names: Object.values(PLACES).map(p => ({ id: p.id, forms: forms(p.name, NAME_FORMS[p.id]), exact: spellings(p.name, WHOLE.names[p.id]) })),
   capitals: [
-    ...Object.values(PLACES).map(p => ({ id: p.id, forms: forms(p.capital, CAPITAL_FORMS[p.id]) })),
-    ...Object.values(PLACES).map(p => ({ id: p.id, trap: true, forms: forms(p.trap) })),
+    ...Object.values(PLACES).map(p => ({ id: p.id, forms: forms(p.capital, CAPITAL_FORMS[p.id]), exact: spellings(p.capital, WHOLE.capitals[p.id]) })),
+    ...Object.values(PLACES).map(p => ({ id: p.id, trap: true, forms: forms(p.trap), exact: spellings(p.trap) })),
   ],
 };
 
@@ -68,13 +75,21 @@ function closeness(typed, entry) {
 
 // ask: 'names' or 'capitals'.
 // Returns { right, typo, code, other, trap }: `other` is the place the answer really belongs to.
-export function readAnswer(text, target, ask) {
-  const typed = squash(text);
+// Strict spelling can also return { short }, for a short form of the right answer, or { misspelled }, for a typo in it.
+export function readAnswer(text, target, ask, strict = false) {
+  const typed = squash(text), spelled = words(text);
   const none = { right: false, typo: false, code: false, other: null, trap: false };
   if (!typed) return { ...none, empty: true };
+  if (OUTSIDE[typed]) return none;
   const table = tables[ask];
   const mine = table.find(e => e.id === target && !e.trap);
-  if (mine.forms.includes(typed)) return { ...none, right: true };
+  if (strict) {
+    if (mine.exact.includes(spelled)) return { ...none, right: true };
+    const theirs = table.find(e => e !== mine && e.exact.includes(spelled) && e.id === target) || table.find(e => e !== mine && e.exact.includes(spelled));
+    if (theirs) return { ...none, other: theirs.id, trap: !!theirs.trap };
+    // "Yellow Knife" has every letter right, but it isn't spelled that way.
+    if (mine.forms.includes(typed)) return typed === mine.forms[0] ? { ...none, misspelled: true } : { ...none, short: true };
+  } else if (mine.forms.includes(typed)) return { ...none, right: true };
   const exact = table.filter(e => e.forms.includes(typed));
   if (exact.length) {
     const hit = exact.find(e => e.id === target) || exact[0];
@@ -91,6 +106,35 @@ export function readAnswer(text, target, ask) {
   }
   // On a tie ("Nouth Dakota"), the first letter decides.
   const tieGoesToMine = own === rivalGap && mine.forms.some(f => f[0] === typed[0]);
-  if (own < Infinity && (own < rivalGap || tieGoesToMine)) return { ...none, right: true, typo: true };
+  if (own < Infinity && (own < rivalGap || tieGoesToMine)) return strict ? { ...none, misspelled: true } : { ...none, right: true, typo: true };
   return rivalGap < Infinity ? { ...none, other: rival.id, trap: !!rival.trap } : none;
+}
+
+// List It: works out which place a typed name or capital means, out of all 63.
+// Returns { id, typo }, or why it isn't one: { empty }, { code }, { outside: name }, { city: name } or { place: id }, or {} when nothing is close.
+// Strict spelling also marks a short form with { id, short }. Neither that nor a typo is good enough then.
+export function findAnswer(text, ask, strict = false) {
+  const typed = squash(text), spelled = words(text), wanted = tables[ask].filter(e => !e.trap);
+  if (!typed) return { empty: true };
+  if (OUTSIDE[typed]) return { outside: OUTSIDE[typed] };
+  const loose = wanted.find(e => e.forms.includes(typed)), whole = strict ? wanted.find(e => e.exact.includes(spelled)) : loose;
+  if (whole) return { id: whole.id, typo: false };
+  const fits = strict ? e => e.exact.includes(spelled) : e => e.forms.includes(typed), city = tables.capitals.find(fits), place = tables.names.find(fits);
+  if (city) return { city: city.trap ? PLACES[city.id].trap : PLACES[city.id].capital };
+  if (place) return { place: place.id };
+  if (loose) return typed === loose.forms[0] ? { id: loose.id, typo: true } : { id: loose.id, typo: false, short: true };
+  if (/^[a-z]{2}$/i.test(text.trim()) && PLACES[text.trim().toUpperCase()]) return { code: true };
+  // The closest one wins. On a tie, the first letter decides, and if that doesn't settle it, it's nobody's.
+  const near = wanted.map(e => ({ e, gap: closeness(typed, e) })).filter(n => n.gap < Infinity), least = Math.min(...near.map(n => n.gap)), best = near.filter(n => n.gap === least);
+  const hit = best.length === 1 ? best[0] : best.filter(n => n.e.forms[0][0] === typed[0]).length === 1 ? best.find(n => n.e.forms[0][0] === typed[0]) : null;
+  return hit ? { id: hit.e.id, typo: true } : {};
+}
+// Whether the text is already a whole name, so it can go on the list without pressing Return. Returns { id, wait } or null.
+// A short form counts only when it can't be the start of a longer one: "Newfoundland" might still become "Newfoundland and Labrador".
+// `wait` means to see whether more is coming first, since "Washington" might become "Washington DC".
+export function wholeAnswer(text, ask, strict = false) {
+  const typed = squash(text), spelled = words(text), wanted = tables[ask].filter(e => !e.trap), longer = f => f !== typed && f.startsWith(typed);
+  const hit = typed && wanted.find(e => (strict ? e.exact.includes(spelled) : e.forms.includes(typed)));
+  if (!hit || (hit.forms[0] !== typed && wanted.some(e => e.forms.some(longer)))) return null;
+  return { id: hit.id, wait: Object.keys(OUTSIDE).some(longer) };
 }

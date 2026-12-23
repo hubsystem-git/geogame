@@ -1,11 +1,13 @@
 // Starts the game and switches between screens.
 import { startScreen } from './start.js';
 import { mapGame } from './mapgame.js';
+import { listGame } from './listgame.js';
 import { matchGame } from './match.js';
 import { quizGame } from './quiz.js';
 import { resultsScreen } from './results.js';
 import { regionsScreen } from './regions.js';
 import { lessonScreen } from './lesson.js';
+import { arriving } from './progress.js';
 import { MODES, newGame } from './rules.js';
 import * as store from './store.js';
 
@@ -25,7 +27,7 @@ function go(name, game = null) {
   if (name === 'results' && !game.recorded) game.recorded = store.record(game);
   if (name === 'results') store.keepGame(null);
   screen = name === 'start' ? startScreen(ctx) : name === 'results' ? resultsScreen(ctx, game)
-    : name === 'regions' ? regionsScreen(ctx, game.setup) : game.setup.mode === 'learn' ? lessonScreen(ctx, game)
+    : name === 'regions' ? regionsScreen(ctx, game.setup) : game.setup.mode === 'learn' ? lessonScreen(ctx, game) : game.setup.mode === 'list' ? listGame(ctx, game)
     : MODES[game.setup.mode].onMap ? mapGame(ctx, game) : game.setup.mode === 'match' ? matchGame(ctx, game) : quizGame(ctx, game);
   root.dataset.screen = name;
   root.replaceChildren(screen.el);
@@ -46,6 +48,9 @@ function fitScreen() {
 }
 addEventListener('resize', fitScreen);
 window.visualViewport?.addEventListener('resize', fitScreen);
+
+// A progress link opened in a tab that already has the game only changes the end of the address. The start screen reads it.
+addEventListener('hashchange', () => { if (data && arriving()) go('start'); });
 
 async function boot(saved) {
   fitScreen();

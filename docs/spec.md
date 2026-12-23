@@ -1,6 +1,6 @@
 # Canada & US Map Game: spec
 
-Canada & US Map Game is a web game for learning the 13 Canadian provinces and territories, the 50 US states and all 63 capitals. It has seven modes and three maps. It’s designed for iPad first, and it also plays on phones and computers from a link that can be shared.
+Canada & US Map Game is a web game for learning the 13 Canadian provinces and territories, the 50 US states and all 63 capitals. It has eight modes and three maps. It’s designed for iPad first, and it also plays on phones and computers from a link that can be shared.
 
 ## Maps and lengths
 
@@ -12,11 +12,11 @@ Players pick one of three maps. The two bigger ones also offer a short game of 1
 | US | 50 places | 15 places |
 | Canada + US | 63 places | 15 places (5 Canadian, 10 American) |
 
-Match It always uses the short game, or all 13 places for Canada. Learn It goes one region at a time. DC and US territories such as Puerto Rico are left out, so “territory” always means Yukon, Nunavut or the Northwest Territories.
+Match It always uses the short game, or all 13 places for Canada. Learn It goes one region at a time, and List It always asks for every place. DC and US territories such as Puerto Rico are left out, so “territory” always means Yukon, Nunavut or the Northwest Territories.
 
-## The seven modes
+## The eight modes
 
-Learn It, Place It, Race It and Name It use the map, and cover names as well as capitals. The other three have no map and are always about capitals.
+The first five cover names or capitals, and all of those but List It are played on the map. The last three have no map and are always about capitals.
 
 | Mode | What you do | Guesses | Score |
 | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ Learn It, Place It, Race It and Name It use the map, and cover names as well as 
 | Place It | Put each name on the map | 3 | 3, 2 or 1 points |
 | Race It | Place every name against the clock | No limit | Total time |
 | Name It | Name the highlighted place | 1 | 1 point |
+| List It | Type every name from memory | No limit | 1 point without a hint |
 | Match It | Draw lines from places to capitals | One check at the end | 1 point per pair |
 | Capital Quiz | Give a place’s capital | 1 | 1 point |
 | Reverse Quiz | Give the place a capital belongs to | 1 | 1 point |
@@ -88,6 +89,16 @@ One place is highlighted in blue, and you give its name or its capital. You eith
 - **Wrong:** the place turns yellow and the correct answer is shown.
 - **Names on the map:** these appear only when the game ends, because seeing them would rule out some of the five choices.
 
+### List It
+
+You type every name on the map from memory, in any order. That’s 13 for Canada, 50 for the US and 63 for both. The capitals version works the same way, with capitals.
+
+- **Typing:** a name goes on the list as soon as it’s complete, without pressing Return. After Return, short forms and small typos count too, unless spelling is strict.
+- **The list:** it’s in alphabetical order, with a tally above it such as “14/50 states”. Canada + US has a list for each country, each with its own tally.
+- **Hint:** this button gives a clue about one place that’s still missing. Pressing it again adds the place’s capital, then its number of letters and first letter, and in the end the name itself. In the capitals version, the first clue is which place it’s the capital of.
+- **Show the rest:** this ends the game, after asking once. Whatever is missing goes on the list in yellow.
+- **Score:** 1 point for each name, or none if you had a hint about it.
+
 ### Match It
 
 Places are listed on the left and their capitals, in shuffled order, on the right. You draw lines between them, or tap one and then the other, and can change any line until you press Check.
@@ -107,17 +118,16 @@ This is the same quiz the other way round: “Montpelier is the capital of \_\_\
 
 ## Checking answers
 
-Wrong choices are picked to be plausible, and typing is forgiving.
+Wrong choices are picked to be plausible, and typed answers can be marked with forgiving or strict spelling.
 
 - **Choosing a name:** the right answer comes with four nearby places in the same country. Vermont comes with New Hampshire, Maine, Massachusetts and Connecticut.
 - **Choosing a capital:** the right answer comes with three nearby capitals from the same country and one trap, a big city in the same place that isn’t its capital. The trap is Vancouver for British Columbia and Chicago for Illinois.
 
-When the answer is typed:
+When the answer is typed, upper or lower case, accents and punctuation never matter. Postal codes such as TX never count, but typing one by mistake doesn’t use up the guess. The rest depends on the Spelling setting, which starts on forgiving:
 
-- Upper or lower case, accents and punctuation don’t matter.
-- Small typos count as right, and the correct spelling is shown.
-- Short forms count, such as PEI, BC, Newfoundland, N Dakota and St Paul.
-- Postal codes such as TX don’t count, unless people say them out loud, like BC. Typing one by mistake doesn’t use up the guess.
+- **Forgiving:** small typos count as right, and the correct spelling is shown. Short forms count too, such as PEI, BC, Newfoundland and N Dakota.
+- **Strict:** the full name has to have every letter right. A typo counts as wrong, and the correct spelling is shown beside what was typed. A short form doesn’t use up the guess, and the game asks for the full name instead.
+- **Strict, in List It:** a name that’s nearly right stays off the list, and the game says “Almost. Check the spelling.”
 
 ## Settings
 
@@ -126,10 +136,11 @@ Players choose everything on the start screen, and the game remembers their last
 | Setting | Choices | Where it applies |
 | --- | --- | --- |
 | Map | Canada, US or Canada + US | All modes |
-| Length | Full or 15 places | US and Canada + US, in every mode except Match It and Learn It |
-| Ask for | Names or capitals | Place It, Race It and Name It |
+| Length | Full or 15 places | US and Canada + US, in every mode except Learn It, List It and Match It |
+| Ask for | Names or capitals | Place It, Race It, Name It and List It |
 | Answer by | Picking from five or typing | Name It, Capital Quiz and Reverse Quiz |
-| Coaching | On or off | All modes except Match It and Learn It |
+| Spelling | Forgiving or strict | List It, plus Name It and both quizzes when answers are typed |
+| Coaching | On or off | All modes except Learn It, List It and Match It |
 | State, province or territory question | On or off | Capital Quiz and Reverse Quiz, on the Canada and Canada + US maps |
 
 ### Coaching
@@ -172,7 +183,7 @@ Red places carry a ✗, and green ones carry their name or a ✓, for people who
 
 ## When a game ends
 
-Every scored game ends with the score or time, a list of what was missed, and a button to replay only those. The map modes also show the finished map with every name on it.
+Every scored game ends with the score or time, a list of what was missed, and a button to replay only those. The map modes and List It also show the finished map with every name on it.
 
 - In Race It, “missed” means any place that took more than one guess.
 - Best scores and times are kept separately for each combination of settings.
@@ -186,11 +197,15 @@ Best scores, finished lessons, settings and one unfinished game are saved in the
 **Your progress**, a button on the start screen’s map, opens a small menu:
 
 - **What’s saved:** the number of finished lessons and best scores.
-- **Copy code:** a code holds the finished lessons and best scores, to load on another device or keep as a backup. It’s hexadecimal, in groups of four, and usually 16 to 52 digits long. An unfinished game isn’t included.
-- **Load a code:** small letters, spaces and missing dashes are all fine, and typing mistakes are caught. Loading adds to what’s there and keeps the better of any two scores, so nothing is lost.
+- **Take it to another device:** a QR code for the other device’s camera, a button that sends a link, and a code to copy or type. Each one holds the finished lessons and best scores, but not an unfinished game.
+- **Load a code or link:** one tap pastes it, or it can be typed. It loads by itself once it’s complete. Loading adds to what’s there and keeps the better of any two scores, so nothing is lost.
 - **Delete progress:** erases best scores, finished lessons and the unfinished game, after asking once. Settings stay.
 
-On an iPad or iPhone, Safari clears a site’s saved data if you go 7 days without using it, but not in the Home Screen version ([WebKit’s policy](https://webkit.org/tracking-prevention/)). The menu points this out to anyone playing in Safari.
+Scanning the QR code or opening the link starts the game, which asks “Add this progress?” and says how much is in it. Nothing is added without a yes. The progress is part of the link itself, after the #, and browsers don’t send that part to a server.
+
+Codes use numbers and capital letters, without I, L, O and U, because those are easy to misread. They come in groups of four and are usually 8 to 64 characters long. The last four characters catch mistakes. If one character is wrong, missing, extra or swapped with its neighbor, the game puts it right, and it turns down anything worse.
+
+On an iPad or iPhone, Safari clears a site’s saved data if you go 7 days without using it, but not in the Home Screen version ([WebKit’s policy](https://webkit.org/tracking-prevention/)). The Home Screen version keeps its own progress, and links open in Safari instead, so a code is the way to move progress there. The menu explains this to anyone playing in Safari.
 
 ## Left out of the first version
 

@@ -14,11 +14,12 @@ A map game for learning Canada's 13 provinces and territories, the 50 US states,
 | Place It | Put each name on the map, with three guesses | 3, 2 or 1 points |
 | Race It | The same, against the clock, with no limit on guesses | Your time |
 | Name It | Name the place that lights up | 1 point each |
+| List It | Type every name from memory, with hints when you're stuck | 1 point each without a hint |
 | Match It | Draw lines from places to their capitals | 1 point each |
 | Capital Quiz | "The capital of Vermont is ____." | 1 point each |
 | Reverse Quiz | "Montpelier is the capital of ____." | 1 point each |
 
-Every game works with Canada, the US, or both together. The two bigger maps can be played in full or as a quick 15. Everything played on the map can cover names or capitals, and answers can be picked from five or typed. Coaching explains wrong guesses, and it can be switched off.
+Every game works with Canada, the US, or both together. Most games on the two bigger maps can be played in full or as a quick 15. List It always asks for all of them. Everything but the last three games can cover names or capitals, and answers can be picked from five or typed. Typed answers can be marked two ways: forgiving spelling lets small typos and short forms through, and strict spelling wants the full name with every letter right. Coaching explains wrong guesses, and it can be switched off.
 
 To put a name on the map, drag it there, or tap the place and say yes when the game asks. Race It skips the question, so a tap counts right away.
 
@@ -44,9 +45,11 @@ Opening `index.html` by double-clicking won't work, because browsers won't load 
 
 Best scores, finished lessons, settings and one unfinished game are saved in the browser, separately on each device. Nothing is sent anywhere.
 
-**Your progress**, on the start screen, shows what's saved. It gives you a short code to load on another device or keep as a backup, and it can delete everything. Loading a code adds to what's already there and keeps the better of any two scores.
+**Your progress**, on the start screen, shows what's saved, moves it to another device and can delete it. There are three ways to move it: point the other device's camera at a QR code, send it a link, or load a short code there by pasting or typing it. Loading adds to what's already there and keeps the better of any two scores.
 
-On an iPad or iPhone, Safari [clears a site's saved data](https://webkit.org/tracking-prevention/) if you go 7 days without using it. The Home Screen version is exempt, so that's the safest way to play. It keeps its own progress, so use a code to move yours there.
+The progress is inside the link itself, after the `#`, which is a part of the address that browsers don't send to a server. Codes are made of numbers and letters, without the ones that are easy to mix up (I, L, O and U). If one character is wrong, missing, extra or swapped with its neighbor, the game puts it right.
+
+On an iPad or iPhone, Safari [clears a site's saved data](https://webkit.org/tracking-prevention/) if you go 7 days without using it. The Home Screen version is exempt, so that's the safest way to play. It keeps its own progress, and links open in Safari instead, so load the code there to move yours.
 
 ## How it's put together
 
@@ -54,24 +57,26 @@ On an iPad or iPhone, Safari [clears a site's saved data](https://webkit.org/tra
 | --- | --- |
 | `js/places.js` | The 63 places: names, types, capitals and trap cities |
 | `js/lessons.js` | The 11 regions of Learn It, with an introduction to each and something to remember every place and capital by |
-| `js/rules.js` | The rules and scoring of the six scored games, with no drawing code |
+| `js/clues.js` | A clue for each of the 63 places, for List It |
+| `js/rules.js` | The rules and scoring of the seven scored games, with no drawing code |
 | `js/learning.js` | The rules of Learn It, with no drawing code |
-| `js/answers.js` | Reading typed answers: short forms, typos, near misses |
+| `js/answers.js` | Reading typed answers, with forgiving or strict spelling |
 | `js/words.js` | What the game says after a guess, including coaching |
 | `js/mapview.js` | Drawing, zooming and labelling a map |
 | `js/drag.js` | Putting a name on a map, by dragging it or by tapping the place |
-| `js/mapgame.js`, `quiz.js`, `match.js` | The game screens |
+| `js/mapgame.js`, `quiz.js`, `match.js`, `listgame.js` | The game screens |
 | `js/regions.js`, `lesson.js` | The Learn It screens: picking a region, then the lesson and its quiz |
 | `js/start.js`, `results.js`, `parts.js` | The start screen, the end screen and shared pieces |
 | `js/store.js` | Best scores, settings, finished lessons and the unfinished game |
 | `js/code.js` | Turning progress into a short code, and back |
-| `js/progress.js` | The "Your progress" menu |
+| `js/qr.js` | Drawing a QR code for the link with that code |
+| `js/progress.js` | The "Your progress" menu, and the question a progress link brings up |
 | `css/style.css` | All the styling, light and dark |
 | `data/maps.json` | The maps, generated by `tools/build-maps.mjs` |
-| `tests/` | Tests for the rules, the lessons, typed answers and progress codes |
+| `tests/` | Tests for the rules, lessons, typed answers, progress codes and QR codes |
 
 ```sh
-npm test          # check the rules, lessons, typed answers and codes (needs Node 20 or later)
+npm test          # check the rules, lessons, typed answers, codes and QR codes (needs Node 20 or later)
 npm install       # only needed before rebuilding the maps
 npm run maps      # rebuild data/maps.json; downloads about 75 MB the first time
 ```

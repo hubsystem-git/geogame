@@ -3,10 +3,10 @@ import { DEFAULTS, MODES, bestKey, beats, tally } from './rules.js';
 import { MAPS } from './places.js';
 import { REGION } from './lessons.js';
 
-const KEY = 'canada-us-map-game', OLD = 'sixty-three'; // the game's first name, so earlier scores carry over
+const KEY = 'canada-us-map-game';
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD)) || {}; } catch { /* private browsing or blocked storage */ }
-const write = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.removeItem(OLD); } catch { /* keep playing without saving */ } };
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private browsing or blocked storage */ }
+const write = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* keep playing without saving */ } };
 
 export function setup() {
   const s = { ...DEFAULTS, ...saved.setup };
@@ -40,14 +40,16 @@ export function markLearned(region, ask) { const l = (saved.learned ??= {}); l[a
 export const progress = () => ({ learned: { names: learned('names'), capitals: learned('capitals') }, best: { ...saved.best }, game: !!keptGame() });
 export function deleteProgress() { delete saved.learned; delete saved.best; delete saved.game; write(); }
 // Adds progress from a code. Lessons add up, and the better of two scores wins, so nothing already here is lost.
-export function addProgress(from) {
+// With onlyLook, it says what would be added without adding it.
+export function addProgress(from, { onlyLook = false } = {}) {
   const added = { lessons: 0, scores: 0, kept: 0 };
-  for (const ask of ['names', 'capitals']) for (const region of from.learned[ask]) if (!learned(ask).includes(region)) { markLearned(region, ask); added.lessons++; }
+  for (const ask of ['names', 'capitals']) for (const region of from.learned[ask]) if (!learned(ask).includes(region)) { added.lessons++; if (!onlyLook) markLearned(region, ask); }
   for (const [key, b] of Object.entries(from.best)) {
     const before = saved.best?.[key], mode = key.split('/')[0];
     // A time from a code is rounded down to a tenth of a second, so the same time isn't an improvement.
-    if (beats(mode, b, before && mode === 'race' ? { ms: Math.floor(before.ms / 100) * 100 } : before)) { (saved.best ??= {})[key] = { ...b, on: Date.now() }; added.scores++; } else added.kept++;
+    if (!beats(mode, b, before && mode === 'race' ? { ms: Math.floor(before.ms / 100) * 100 } : before)) { added.kept++; continue; }
+    added.scores++; if (!onlyLook) (saved.best ??= {})[key] = { ...b, on: Date.now() };
   }
-  write();
+  if (!onlyLook) write();
   return added;
 }

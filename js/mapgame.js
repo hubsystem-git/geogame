@@ -3,7 +3,7 @@ import { h, wait, calm } from './dom.js';
 import { MapView } from './mapview.js';
 import { PLACES, MAPS } from './places.js';
 import { GUESSES, answer, current, drop, next, spent } from './rules.js';
-import { afterDrop, afterNaming, clock } from './words.js';
+import { afterDrop, afterNaming, clock, notCounted } from './words.js';
 import { gameBar, choiceList, typeBox } from './parts.js';
 import { nameTile } from './drag.js';
 
@@ -99,7 +99,7 @@ export function mapGame(ctx, g) {
     if (busy || g.phase !== 'ask') return;
     const id = current(g), last = answer(g, r);
     if (last.empty) return;
-    if (last.code) { say.textContent = 'Type the full name. Postal codes don\'t count, but that didn\'t use up your guess.'; say.dataset.kind = 'nothing'; return; }
+    if (last.code || last.short) { say.textContent = notCounted(last); say.dataset.kind = 'nothing'; return; }
     say.textContent = afterNaming(g, last, id); say.dataset.kind = last.right ? 'right' : 'missed';
     refresh(); save(g); picker.show(last, id);
     if (last.right) wait(last.typo ? 1900 : 850).then(() => live && advance());

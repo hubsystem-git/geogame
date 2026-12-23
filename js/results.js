@@ -10,7 +10,8 @@ export function resultsScreen({ data, go, begin }, g) {
   const s = g.setup, t = tally(g), onMap = MODES[s.mode].onMap, map = MAPS[s.map], capitals = s.ask === 'capitals';
   const { before, isBest } = g.recorded || { before: null, isBest: false };
   const score = t.timed ? clock(t.ms) : `${t.points} of ${t.outOf}`;
-  const parts = [`${t.firstTry} right${s.mode === 'place' || t.timed ? ' first time' : ''}`, t.later && `${t.later} on a later guess`, !t.timed && t.missed.length && `${t.missed.length} missed`].filter(Boolean);
+  const listing = s.mode === 'list';
+  const parts = [listing ? `${t.firstTry} on your own` : `${t.firstTry} right${s.mode === 'place' || t.timed ? ' first time' : ''}`, t.later && `${t.later} ${listing ? 'with a hint' : 'on a later guess'}`, !t.timed && t.missed.length && `${t.missed.length} missed`].filter(Boolean);
   const beat = before && (t.timed ? `your best time was ${clock(before.ms)}` : `your best was ${before.points}`);
   const bestText = g.replay ? 'Replays don\'t count toward your best.'
     : isBest ? (before ? `A new best. Before this, ${beat}.` : 'Your first score for this game, so it\'s your best so far.')
