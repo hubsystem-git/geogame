@@ -66,6 +66,8 @@ export class MapView {
     // Fit the drawing, but never so small that the cut edge of the surrounding land would show.
     const [l, t, r, b] = this.drawing.reach, k = Math.max(Math.min(W / w, H / h), W / (2 * Math.min(w / 2 - l, r - w / 2)), H / (2 * Math.min(h / 2 - t, b - h / 2)));
     Object.assign(this, { W, H, home: { k, x: (W - w * k) / 2, y: (H - h * k) / 2 } });
+    const zoom = this.zoomable && this.host.parentElement?.querySelector('.zoom'), z = zoom?.offsetParent && zoom.getBoundingClientRect(), o = z && this.host.getBoundingClientRect();
+    this.buttons = z ? [z.left - o.left - 4, z.top - o.top - 4, z.right - o.left + 4, z.bottom - o.top + 4, 0] : null;
     for (const layer of [this.back, this.svg]) { layer.setAttribute('width', W); layer.setAttribute('height', H); }
     this.keepInside(); this.paint(true);
     this.onResize?.();
@@ -227,8 +229,8 @@ export class MapView {
   clear() { for (const id of [...this.states.keys()]) this.setState(id, null); this.names.clear(); }
 
   annotate() {
-    // Keep clear of the zoom buttons in the corner.
-    const out = [], taken = this.zoomable ? [[this.W - 64, this.H - 112, this.W, this.H, 0]] : [], K = this.scale, small = this.W < 480, base = small ? 10.5 : this.W < 760 ? 12 : 13.5;
+    // Keep clear of the zoom buttons, wherever they are.
+    const out = [], taken = this.buttons ? [this.buttons] : [], K = this.scale, small = this.W < 480, base = small ? 10.5 : this.W < 760 ? 12 : 13.5;
     const { places, caps, water } = this.drawing;
     // City names can spill over a border, so they keep dark type with a strong halo whatever they sit on.
     const text = (s, x, y, size, state, anchor = 'middle', city) => out.push(svg('text', { x, y, 'font-size': size, 'text-anchor': anchor, class: city ? 'label city' : 'label', 'data-on': city ? null : state || null }, s));

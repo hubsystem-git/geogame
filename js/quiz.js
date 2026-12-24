@@ -21,8 +21,9 @@ export function quizGame(ctx, g) {
   const list = typed ? null : choiceList(c => (typeAsked ? pickChoice(c.choice) : reply(c)), typeAsked);
   const check = !typed && typeAsked ? h('button', { type: 'button', class: 'main-button', id: 'check', onclick: () => reply({ choice }) }, 'Answer') : null;
   const sentence = h('p', { class: 'sentence' }, lead, typeAsked && types, middle, blank, '.');
-  const el = h('main', { class: 'quiz', 'data-by': s.by }, bar.el,
-    h('section', { class: 'sheet plate' }, h('div', { class: 'paper' }, sentence, typed ? box.el : list.el, h('div', { class: 'after' }, say, check, nextButton))));
+  const paper = h('div', { class: 'paper' }, sentence, typed ? box.el : list.el, h('div', { class: 'after' }, say, check, nextButton));
+  const el = h('main', { class: 'quiz', 'data-by': s.by }, bar.el, h('section', { class: 'sheet plate' }, paper));
+  const down = () => { paper.scrollTop = paper.scrollHeight; }; // on a small screen, what the game says and the button after it can be out of sight
 
   function pickType(t) {
     if (g.phase !== 'ask') return;
@@ -30,14 +31,14 @@ export function quizGame(ctx, g) {
     if (typed) box.input.focus({ preventScroll: true });
   }
   function pickChoice(i) { if (g.phase !== 'ask') return; choice = i; list.select(i); blank.textContent = g.choices[i].text; ready(); }
-  const ready = () => { if (check) check.disabled = type == null || choice == null; };
+  const ready = () => { if (!check) return; check.disabled = type == null || choice == null; if (!check.disabled) down(); };
 
   function reply(r) {
     if (g.phase !== 'ask') return;
-    if (typeAsked && !type && !r.giveUp) { say.textContent = 'Pick the type in the sentence too.'; return; }
+    if (typeAsked && !type && !r.giveUp) { say.textContent = 'Pick the type in the sentence too.'; down(); return; }
     const id = current(g), last = answer(g, { ...r, type });
     if (last.empty) return;
-    if (last.code || last.short) { say.textContent = notCounted(last); return; }
+    if (last.code || last.short) { say.textContent = notCounted(last); down(); return; }
     save(g); showAnswer(last, id);
     if (last.right) wait(last.typo ? 1900 : 850).then(() => live && advance());
     else if (!typed) nextButton.focus({ preventScroll: true });
@@ -54,7 +55,7 @@ export function quizGame(ctx, g) {
     (typed ? box : list).show(last, id);
     if (check) check.hidden = true;
     nextButton.hidden = last.right;
-    bar.update();
+    bar.update(); down();
   }
   function advance() {
     if (!live || g.phase !== 'shown') return;
@@ -71,7 +72,7 @@ export function quizGame(ctx, g) {
     say.textContent = ''; delete say.dataset.kind; nextButton.hidden = true;
     if (check) { check.hidden = false; check.disabled = true; }
     (typed ? box : list).ask(g);
-    bar.update();
+    bar.update(); paper.scrollTop = 0;
   }
   const keys = e => { if (e.target.closest?.('input') || typed || !/^[1-5]$/.test(e.key) || g.phase !== 'ask') return; if (typeAsked) pickChoice(+e.key - 1); else reply({ choice: +e.key - 1 }); };
   addEventListener('keydown', keys);
